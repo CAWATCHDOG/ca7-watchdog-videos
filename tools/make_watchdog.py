@@ -68,8 +68,9 @@ def sticker_top(im, d):
                 if best is None or size > best[0]: best = (size, s)
                 break
     s = best[1]
-    x = int(title_r + (anchor_l - title_r - s.width) / 2)
-    im.paste(s, (x, 76), s)
+    x = int(title_r + (anchor_l - title_r - s.width) / 2) + 6
+    y = int((72 + 400) / 2 - s.height / 2)          # centered in the empty block beside the anchor
+    im.paste(s, (x, y), s)
 
 def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
