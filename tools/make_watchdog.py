@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""CA-7 Watchdog: fast-read vertical news short with source screenshots.
+Usage: python3 make_watchdog.py watchdog.json out.mp4 [--stills]"""
+import json, os, subprocess, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+W, H, FPS = 1080, 1920, 30
+F = "/usr/share/fonts/opentype/inter/"
+TTS = "/home/claude/tts/"
+VOICE, SPEED = "am_michael", 1.3
+ANCHOR = "/home/claude/ca7/anchor/face.png"
+AX, AY, AD = W - 80 - 230, 36, 230  # anchor circle position/diameter
+def font(w, s): return ImageFont.truetype(F + f"Inter-{w}.otf", s)
+BG, INK, MUTED, RED = (12, 16, 26), (245, 247, 250), (160, 170, 190), (220, 60, 60)
+def hexrgb(h): h = h.lstrip("#"); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
+
+def wrap(d, text, fnt, maxw):
+    lines, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=fnt) <= maxw: cur = t
+        else: lines.append(cur); cur = w
+    if cur: lines.append(cur)
+    return lines
+
+def header(d, date, idx=None, n=None):
+    d.rectangle([0, 0, W, 8], fill=RED)
+    d.text((80, 90), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
+    d.text((80, 158), date, font=font("Medium", 32), fill=MUTED)
+    if idx is not None:
+        bw = (W - 160 - 290 - (n - 1) * 14) / n
+        for i in range(n):
+            x = 80 + i * (bw + 14)
+            d.rounded_rectangle([x, 225, x + bw, 233], 4, fill=INK if i <= idx else (60, 68, 88))
+
+def card(st, date, idx, n, base):
+    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
+    header(d, date, idx, n)
+    c = hexrgb(st["color"])
+    tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
+    d.rounded_rectangle([80, 290, 80 + tw + 52, 352], 31, fill=c)
+    d.text((106, 299), st["tag"], font=tf, fill=(255, 255, 255))
+    y = 400; hf = font("ExtraBold", 80)
+    for ln in wrap(d, st["headline"], hf, W - 160):
+        d.text((80, y), ln, font=hf, fill=INK); y += 94
+    # source screenshot
+    y += 30
+    d.text((80, y), "FROM THE SOURCE  ·  " + st["shot_label"].upper(), font=font("Bold", 28), fill=c)
+    y += 50
+    shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
+    maxw, maxh = W - 160, 540
+    s = min(maxw / shot.width, maxh / shot.height)
+    shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
+    x0 = (W - shot.width) // 2
+    shadow = Image.new("RGBA", (shot.width + 40, shot.height + 40), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([20, 20, shot.width + 20, shot.height + 20], 18, fill=(0, 0, 0, 160))
+    im.paste(shadow.filter(ImageFilter.GaussianBlur(12)), (x0 - 20, y - 10), shadow.filter(ImageFilter.GaussianBlur(12)))
+    mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 16, fill=255)
+    im.paste(shot, (x0, y), mask)
+    d.rounded_rectangle([x0 - 4, y - 4, x0 + shot.width + 4, y + shot.height + 4], 18, outline=c, width=4)
+    # key facts
+    fy = y + shot.height + 44
+    for f in st.get("facts", []):
+        d.ellipse([84, fy + 16, 104, fy + 36], fill=c)
+        d.text((124, fy), f, font=font("SemiBold", 42), fill=INK); fy += 62
+    # watchdog question
+    qy = max(fy + 30, 1480)
+    d.rounded_rectangle([80, qy, W - 80, 1800], 26, fill=(28, 22, 30))
+    d.rectangle([80, qy + 20, 90, 1780], fill=RED)
+    d.text((120, qy + 30), "WATCHDOG QUESTION", font=font("Black", 30), fill=RED)
+    ty = qy + 82
+    for ln in wrap(d, st["question"], font("Bold", 42), W - 240):
+        d.text((120, ty), ln, font=font("Bold", 42), fill=INK); ty += 56
+    d.text((80, 1830), "Source: " + st["source"], font=font("Medium", 30), fill=MUTED)
+    return im
+
+def outro(data):
+    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
+    header(d, data["date"])
+    d.text((80, 920), "Show up.", font=font("Black", 120), fill=INK)
+    d.text((80, 1040), "Speak up.", font=font("Black", 120), fill=INK)
+    d.text((80, 1180), "Hold them", font=font("Black", 120), fill=RED)
+    d.text((80, 1320), "accountable.", font=font("Black", 120), fill=RED)
+    d.text((80, 1520), "Summaries of public records and local reporting.", font=font("Medium", 36), fill=MUTED)
+    d.text((80, 1570), "Read the full sources before you act.", font=font("Medium", 36), fill=MUTED)
+    d.text((80, 1780), "AI-generated voice. AI-assisted presentation.", font=font("Medium", 30), fill=MUTED)
+    return im
+
+_k = None
+def speak(text, wav):
+    global _k
+    import soundfile as sf
+    from kokoro_onnx import Kokoro
+    if _k is None: _k = Kokoro(TTS + "kokoro-v1.0.onnx", TTS + "voices-v1.0.bin")
+    a, sr = _k.create(text, voice=VOICE, speed=SPEED, lang="en-us")
+    sf.write(wav, a, sr); return len(a) / sr
+
+import numpy as np
+def _circle(img, dia):
+    img = img.resize((dia, dia), Image.LANCZOS).convert("RGBA")
+    m = Image.new("L", (dia * 4, dia * 4), 0); ImageDraw.Draw(m).ellipse([0, 0, dia * 4, dia * 4], fill=255)
+    img.putalpha(m.resize((dia, dia), Image.LANCZOS)); return img
+
+ANCHOR_FRAMES = "/home/claude/ca7/anchor/frames"
+_faces = None
+def _load_faces():
+    global _faces
+    if _faces is None:
+        fs = sorted(os.listdir(ANCHOR_FRAMES))
+        seq = [_rounded(Image.open(os.path.join(ANCHOR_FRAMES, f)).convert("RGB").resize((FW, FH))) for f in fs]
+        _faces = seq + seq[-2:0:-1]  # ping-pong loop, no jump
+    return _faces
+
+FW, FH = 300, 375
+ASCALE = 0.74  # overall anchor size
+def _rounded(img):
+    img = img.convert("RGBA")
+    m = Image.new("L", (FW * 4, FH * 4), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, FW * 4, FH * 4], 26 * 4, fill=255)
+    img.putalpha(m.resize((FW, FH), Image.LANCZOS)); return img
+
+def anchor_layer(level, fidx=0):
+    """RGBA overlay (340x430): looping real video of the anchor + voice-reactive glow."""
+    faces = _load_faces()
+    box = Image.new("RGBA", (340, 430), (0, 0, 0, 0)); d = ImageDraw.Draw(box)
+    g = int(3 + 9 * level)
+    d.rounded_rectangle([20 - g - 3, 15 - g - 3, 20 + FW + g + 3, 15 + FH + g + 3], 30 + g,
+                        fill=(220, 60, 60, int(80 + 150 * level)))
+    box.alpha_composite(faces[fidx % len(faces)], (20, 15))
+    d.rounded_rectangle([80, 365, 260, 415], 25, fill=(220, 60, 60, 255))
+    d.ellipse([98, 382, 114, 398], fill=(255, 255, 255, 255))
+    d.text((124, 371), "ON AIR", font=font("Bold", 28), fill=(255, 255, 255, 255))
+    for i in range(4):
+        h = int(6 + 22 * level * (0.55 + 0.45 * ((i * 37) % 10) / 10))
+        d.rectangle([226 + i * 7, 390 - h // 2, 230 + i * 7, 390 + h // 2], fill=(255, 255, 255, 255))
+    return box.resize((int(340 * ASCALE), int(430 * ASCALE)), Image.LANCZOS)
+
+def levels_for(wav, dur, lead):
+    import soundfile as sf
+    a, sr = sf.read(wav); n = int(dur * FPS)
+    hop = sr / FPS; lv = np.zeros(n)
+    for f in range(n):
+        t0 = int((f / FPS - lead) * sr); t1 = int(t0 + hop)
+        if t0 >= 0 and t0 < len(a): lv[f] = np.sqrt(np.mean(a[t0:min(t1, len(a))] ** 2) + 1e-12)
+    p = np.percentile(lv[lv > 0], 90) if (lv > 0).any() else 1
+    lv = np.clip(lv / p, 0, 1)
+    out = np.zeros(n); s = 0
+    for i, v in enumerate(lv): s = 0.55 * s + 0.45 * v; out[i] = s
+    return out
+
+_frame_counter = [0]
+def encode(png, wav, out, dur, lead=0.15, anchor_pos=None):
+    tmp = out[:-4] + ".tmp.mp4"
+    base = np.array(Image.open(png).convert("RGB"))
+    ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), 20)
+    lv = levels_for(wav, dur, lead)
+    cache = {}
+    af = f"adelay={int(lead*1000)}:all=1,apad,atrim=duration={dur},aresample=48000"
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
+                          "-filter_complex", f"[0:v]format=yuv420p,fade=t=in:st=0:d=0.15,fade=t=out:st={dur-0.15}:d=0.15[v];[1:a]{af}[a]",
+                          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
+                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+                          "-t", str(dur), tmp], stdin=subprocess.PIPE)
+    for f in range(int(dur * FPS)):
+        ov = np.array(anchor_layer(lv[f], _frame_counter[0])).astype(np.float32)
+        _frame_counter[0] += 1
+        rgb, a = ov[..., :3], ov[..., 3:4] / 255.0
+        fr = base.copy(); h, w = rgb.shape[:2]
+        region = fr[ay:ay + h, ax:ax + w].astype(np.float32)
+        fr[ay:ay + h, ax:ax + w] = (rgb * a + region * (1 - a)).astype(np.uint8)
+        p.stdin.write(fr.tobytes())
+    p.stdin.close(); p.wait()
+    if p.returncode: raise SystemExit("ffmpeg failed")
+    os.replace(tmp, out)
+
+def main():
+    data = json.load(open(sys.argv[1])); out = sys.argv[2]
+    base = os.path.dirname(os.path.abspath(sys.argv[1]))
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), "build_wd"); os.makedirs(work, exist_ok=True)
+    n = len(data["stories"])
+    scenes = [(card(s, data["date"], i, n, base), s["vo"]) for i, s in enumerate(data["stories"])]
+    scenes.append((outro(data), data["outro_vo"]))
+    if "--stills" in sys.argv:
+        for k, (im, _) in enumerate(scenes): im.save(f"{work}/still_{k}.png")
+        return
+    parts = []
+    for k, (im, vo) in enumerate(scenes):
+        png, wav, mp4 = f"{work}/s{k}.png", f"{work}/s{k}.wav", f"{work}/s{k}.mp4"
+        im.save(png); dur = round(speak(vo, wav) + 0.45, 2)
+        encode(png, wav, mp4, dur, anchor_pos=((W - int(340 * ASCALE)) // 2, 480) if k == len(scenes) - 1 else None); parts.append(mp4)
+    with open(f"{work}/list.txt", "w") as fh:
+        fh.writelines(f"file '{p}'\n" for p in parts)
+    raw = f"{work}/joined.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt",
+                    "-c", "copy", raw], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-c:v", "copy",
+                    "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                    "-movflags", "+faststart", out], check=True)
+
+if __name__ == "__main__":
+    main()
