@@ -168,7 +168,7 @@ def levels_for(wav, dur, lead):
     return out
 
 _frame_counter = [0]
-def encode(png, wav, out, dur, lead=0.15, anchor_pos=None):
+def encode(png, wav, out, dur, lead=0.15, anchor_pos=None, first=False, last=False):
     tmp = out[:-4] + ".tmp.mp4"
     base = np.array(Image.open(png).convert("RGB"))
     ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), 76)
@@ -177,7 +177,7 @@ def encode(png, wav, out, dur, lead=0.15, anchor_pos=None):
     af = f"adelay={int(lead*1000)}:all=1,apad,atrim=duration={dur},aresample=48000"
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-                          "-filter_complex", f"[0:v]format=yuv420p,fade=t=in:st=0:d=0.15,fade=t=out:st={dur-0.15}:d=0.15[v];[1:a]{af}[a]",
+                          "-filter_complex", "[0:v]format=yuv420p" + (",fade=t=in:st=0:d=0.3" if first else "") + (f",fade=t=out:st={dur-0.5}:d=0.5" if last else "") + f"[v];[1:a]{af}[a]",
                           "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
                           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
                           "-t", str(dur), tmp], stdin=subprocess.PIPE)
@@ -207,7 +207,7 @@ def main():
     for k, (im, vo) in enumerate(scenes):
         png, wav, mp4 = f"{work}/s{k}.png", f"{work}/s{k}.wav", f"{work}/s{k}.mp4"
         im.save(png); dur = round(speak(vo, wav) + 0.45, 2)
-        encode(png, wav, mp4, dur, anchor_pos=((W - int(340 * ASCALE)) // 2, 480) if k == len(scenes) - 1 else None); parts.append(mp4)
+        encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1)); parts.append(mp4)
     with open(f"{work}/list.txt", "w") as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
     raw = f"{work}/joined.mp4"
