@@ -63,7 +63,7 @@ def header(d, j):
     d.line((W / 2 - 160, 328, W / 2 + 160, 328), fill=GOLD_D, width=2)
 
 def footer(d):
-    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  AI voice", font=gfont(24), fill=(130, 140, 165), anchor="ma")
+    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  AI voice (Meta MMS)", font=gfont(24), fill=(130, 140, 165), anchor="ma")
 
 def chip(d, y, pa, en):
     fp, fe = gfont(30, "Bold"), lfont(27, "Bold"); sep = "   ·   "
@@ -113,7 +113,10 @@ def lesson_card(bg, j):
 
 def tts(text, path, kok, lang="en"):
     import soundfile as sf
-    if lang == "pa":  # Punjabi read by Kokoro's Hindi voice via Devanagari
+    if lang == "pa":  # Meta MMS Punjabi voice (non-commercial licence)
+        sys.path.insert(0, HERE); from mms_pa import speak
+        return speak(text, path)
+    if lang == "pa-hi":  # fallback: Punjabi read by Kokoro's Hindi voice via Devanagari
         sys.path.insert(0, HERE); from g2d import gur2dev
         a, sr = kok.create(gur2dev(text), voice=VOICE_PA, speed=0.9, lang="hi")
     else:
@@ -146,8 +149,10 @@ def main():
     cards.append(lesson_card(bg, j)); vos.append(j["outro_vo"])
     for i, c in enumerate(cards): c.save(f"{bd}/card_{i}.png")
     if "--stills" in sys.argv: return
-    from kokoro_onnx import Kokoro
-    kok = Kokoro(os.path.join(HERE, "tts", "kokoro-v1.0.onnx"), os.path.join(HERE, "tts", "voices-v1.0.bin"))
+    kok = None
+    if j.get("voice_lang", "en") != "pa":
+        from kokoro_onnx import Kokoro
+        kok = Kokoro(os.path.join(HERE, "tts", "kokoro-v1.0.onnx"), os.path.join(HERE, "tts", "voices-v1.0.bin"))
     lst = open(f"{bd}/list.txt", "w"); alst = open(f"{bd}/alist.txt", "w"); total = 0
     for i, v in enumerate(vos):
         dur = tts(v, f"{bd}/vo_{i}.wav", kok, j.get("voice_lang", "en"))
