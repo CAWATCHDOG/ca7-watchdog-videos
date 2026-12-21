@@ -9,7 +9,8 @@ def load():
         _m = VitsModel.from_pretrained("facebook/mms-tts-pan").eval()
         torch.manual_seed(7)
     return _m, _t
-def speak(text, path, rate=0.9):
+SPEED = 1.5  # Sam, Dec 21 2026: 50% faster than the first videos (rate 0.9, pauses 0.35 s); rate 1.5 measures about 1.5x because the model rounds sounds up
+def speak(text, path, rate=1.5):
     m, t = load(); sr = m.config.sampling_rate
     text = unicodedata.normalize("NFD", text).replace("—", ",")
     parts = [p.strip() for p in re.split(r"[।.,!?;:]+", text) if p.strip()]
@@ -19,7 +20,7 @@ def speak(text, path, rate=0.9):
         with torch.no_grad():
             m.speaking_rate = rate
             w = m(**ids).waveform[0].numpy()
-        out += [w, np.zeros(int(sr * (0.35 if i < len(parts) - 1 else 0)), np.float32)]
+        out += [w, np.zeros(int(sr * (0.35 / SPEED if i < len(parts) - 1 else 0)), np.float32)]
     a = np.concatenate(out); a = a / max(1e-6, np.abs(a).max()) * 0.9
     from scipy.signal import resample_poly
     a = resample_poly(a, 3, 2).astype(np.float32)  # 16 kHz -> 24 kHz, same as the rest of the mix
