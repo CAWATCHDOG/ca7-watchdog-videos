@@ -47,6 +47,25 @@ def sticker(angle=-6):
         d.text(((390 - d.textlength(ln, font=f)) / 2, 14 + i * 44), ln, font=f, fill=(20, 20, 20, 255))
     return s.rotate(angle, resample=Image.BICUBIC, expand=True)
 
+def sticker_top(im, d):
+    """Compact sticker next to the CA-7 WATCHDOG title, left of the anchor frame."""
+    f = font("Black", 26)
+    lines = ("HOW IS YOUR", "TAX DOLLAR", "SPENT?")
+    bw = int(max(d.textlength(l, font=f) for l in lines)) + 28; bh = 3 * 31 + 18
+    s = Image.new("RGBA", (bw + 8, bh + 8), (0, 0, 0, 0)); sd = ImageDraw.Draw(s)
+    sd.rounded_rectangle([6, 8, bw + 6, bh + 8], 18, fill=(0, 0, 0, 90))
+    sd.rounded_rectangle([0, 0, bw, bh], 18, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=4)
+    for i, ln in enumerate(lines):
+        sd.text(((bw - sd.textlength(ln, font=f)) / 2, 8 + i * 31), ln, font=f, fill=(20, 20, 20, 255))
+    s = s.rotate(-5, resample=Image.BICUBIC, expand=True)
+    title_r = 80 + d.textlength("CA-7 WATCHDOG", font=font("Black", 54))
+    anchor_l = W - 65 - int(340 * ASCALE)
+    room = anchor_l - title_r - 40
+    if s.width > room:
+        s = s.resize((int(room), int(s.height * room / s.width)), Image.LANCZOS)
+    x = int(title_r + (anchor_l - title_r - s.width) / 2)
+    im.paste(s, (x, 84), s)
+
 def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
@@ -78,7 +97,7 @@ def card(st, date, idx, n, base):
         d.ellipse([84, fy + 16, 104, fy + 36], fill=c)
         d.text((124, fy), f, font=font("SemiBold", 42), fill=INK); fy += 62
     # watchdog question
-    qy = max(fy + 60, 1480)
+    qy = max(fy + 30, 1480)
     d.rounded_rectangle([80, qy, W - 80, 1800], 26, fill=(28, 22, 30))
     d.rectangle([80, qy + 20, 90, 1780], fill=RED)
     d.text((120, qy + 30), "WATCHDOG QUESTION", font=font("Black", 30), fill=RED)
@@ -88,10 +107,7 @@ def card(st, date, idx, n, base):
     sf = font("Medium", 30)
     for k, ln in enumerate(wrap(d, "Source: " + st["source"], sf, 500)[:2]):
         d.text((80, 1822 + k * 38), ln, font=sf, fill=MUTED)
-    # sticker mid-card: slapped across the top-right edge of the watchdog question box
-    stk = sticker()
-    stk = stk.resize((int(stk.width * 0.86), int(stk.height * 0.86)), Image.LANCZOS)
-    im.paste(stk, (W - 55 - stk.width, qy - int(stk.height * 0.55)), stk)
+    sticker_top(im, d)
     return im
 
 def outro(data):
@@ -103,8 +119,7 @@ def outro(data):
     d.text((80, 1320), "accountable.", font=font("Black", 120), fill=RED)
     d.text((80, 1520), "Summaries of public records and local reporting.", font=font("Medium", 36), fill=MUTED)
     d.text((80, 1570), "Read the full sources before you act.", font=font("Medium", 36), fill=MUTED)
-    stk = sticker(5)
-    im.paste(stk, (80, 1630), stk)
+    sticker_top(im, d)
     d.text((80, 1780), "AI-generated voice. AI-assisted presentation.", font=font("Medium", 30), fill=MUTED)
     return im
 
