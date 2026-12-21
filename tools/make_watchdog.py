@@ -49,22 +49,22 @@ def sticker(angle=-6):
 
 def sticker_top(im, d):
     """Compact sticker next to the CA-7 WATCHDOG title, left of the anchor frame."""
-    f = font("Black", 26)
+    f = font("Black", 31)
     lines = ("HOW IS YOUR", "TAX DOLLAR", "SPENT?")
-    bw = int(max(d.textlength(l, font=f) for l in lines)) + 28; bh = 3 * 31 + 18
+    bw = int(max(d.textlength(l, font=f) for l in lines)) + 28; bh = 3 * 36 + 18
     s = Image.new("RGBA", (bw + 8, bh + 8), (0, 0, 0, 0)); sd = ImageDraw.Draw(s)
     sd.rounded_rectangle([6, 8, bw + 6, bh + 8], 18, fill=(0, 0, 0, 90))
     sd.rounded_rectangle([0, 0, bw, bh], 18, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=4)
     for i, ln in enumerate(lines):
-        sd.text(((bw - sd.textlength(ln, font=f)) / 2, 8 + i * 31), ln, font=f, fill=(20, 20, 20, 255))
+        sd.text(((bw - sd.textlength(ln, font=f)) / 2, 8 + i * 36), ln, font=f, fill=(20, 20, 20, 255))
     s = s.rotate(-5, resample=Image.BICUBIC, expand=True)
     title_r = 80 + d.textlength("CA-7 WATCHDOG", font=font("Black", 54))
     anchor_l = W - 65 - int(340 * ASCALE)
-    room = anchor_l - title_r - 40
+    room = anchor_l - title_r - 14
     if s.width > room:
         s = s.resize((int(room), int(s.height * room / s.width)), Image.LANCZOS)
     x = int(title_r + (anchor_l - title_r - s.width) / 2)
-    im.paste(s, (x, 84), s)
+    im.paste(s, (x, 76), s)
 
 def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
