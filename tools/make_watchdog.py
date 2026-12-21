@@ -36,6 +36,17 @@ def header(d, date, idx=None, n=None):
             x = 80 + i * (bw + 14)
             d.rounded_rectangle([x, 232, x + bw, 240], 4, fill=INK if i <= idx else (60, 68, 88))
 
+STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
+def sticker(angle=-6):
+    """Yellow slapped-on sticker; returns RGBA image."""
+    f = font("Black", 34)
+    s = Image.new("RGBA", (400, 124), (0, 0, 0, 0)); d = ImageDraw.Draw(s)
+    d.rounded_rectangle([6, 8, 398, 122], 22, fill=(0, 0, 0, 90))          # soft shadow
+    d.rounded_rectangle([0, 0, 390, 114], 22, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=4)
+    for i, ln in enumerate(STICKER_LINES):
+        d.text(((390 - d.textlength(ln, font=f)) / 2, 14 + i * 44), ln, font=f, fill=(20, 20, 20, 255))
+    return s.rotate(angle, resample=Image.BICUBIC, expand=True)
+
 def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
@@ -74,7 +85,11 @@ def card(st, date, idx, n, base):
     ty = qy + 82
     for ln in wrap(d, st["question"], font("Bold", 42), W - 240):
         d.text((120, ty), ln, font=font("Bold", 42), fill=INK); ty += 56
-    d.text((80, 1830), "Source: " + st["source"], font=font("Medium", 30), fill=MUTED)
+    sf = font("Medium", 30)
+    for k, ln in enumerate(wrap(d, "Source: " + st["source"], sf, 500)[:2]):
+        d.text((80, 1822 + k * 38), ln, font=sf, fill=MUTED)
+    stk = sticker()
+    im.paste(stk, (W - 50 - stk.width, H - 10 - stk.height), stk)
     return im
 
 def outro(data):
@@ -86,6 +101,8 @@ def outro(data):
     d.text((80, 1320), "accountable.", font=font("Black", 120), fill=RED)
     d.text((80, 1520), "Summaries of public records and local reporting.", font=font("Medium", 36), fill=MUTED)
     d.text((80, 1570), "Read the full sources before you act.", font=font("Medium", 36), fill=MUTED)
+    stk = sticker(5)
+    im.paste(stk, (80, 1630), stk)
     d.text((80, 1780), "AI-generated voice. AI-assisted presentation.", font=font("Medium", 30), fill=MUTED)
     return im
 
