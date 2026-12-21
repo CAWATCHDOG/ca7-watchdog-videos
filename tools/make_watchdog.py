@@ -23,24 +23,27 @@ def wrap(d, text, fnt, maxw):
     if cur: lines.append(cur)
     return lines
 
+AREA_LABEL = "SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO NEWS"
 def header(d, date, idx=None, n=None):
-    d.rectangle([0, 0, W, 8], fill=RED)
-    d.text((80, 90), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
-    d.text((80, 158), date, font=font("Medium", 32), fill=MUTED)
+    d.rectangle([0, 0, W, 64], fill=RED)
+    lf = font("Bold", 30)
+    d.text(((W - d.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
+    d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
+    d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
     if idx is not None:
         bw = (W - 160 - 290 - (n - 1) * 14) / n
         for i in range(n):
             x = 80 + i * (bw + 14)
-            d.rounded_rectangle([x, 225, x + bw, 233], 4, fill=INK if i <= idx else (60, 68, 88))
+            d.rounded_rectangle([x, 232, x + bw, 240], 4, fill=INK if i <= idx else (60, 68, 88))
 
 def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
     c = hexrgb(st["color"])
     tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
-    d.rounded_rectangle([80, 290, 80 + tw + 52, 352], 31, fill=c)
-    d.text((106, 299), st["tag"], font=tf, fill=(255, 255, 255))
-    y = 400; hf = font("ExtraBold", 80)
+    d.rounded_rectangle([80, 296, 80 + tw + 52, 358], 31, fill=c)
+    d.text((106, 305), st["tag"], font=tf, fill=(255, 255, 255))
+    y = 410; hf = font("ExtraBold", 80)
     for ln in wrap(d, st["headline"], hf, W - 160):
         d.text((80, y), ln, font=hf, fill=INK); y += 94
     # source screenshot
@@ -151,7 +154,7 @@ _frame_counter = [0]
 def encode(png, wav, out, dur, lead=0.15, anchor_pos=None):
     tmp = out[:-4] + ".tmp.mp4"
     base = np.array(Image.open(png).convert("RGB"))
-    ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), 20)
+    ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), 76)
     lv = levels_for(wav, dur, lead)
     cache = {}
     af = f"adelay={int(lead*1000)}:all=1,apad,atrim=duration={dur},aresample=48000"
