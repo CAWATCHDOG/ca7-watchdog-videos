@@ -78,7 +78,7 @@ def card(st, date, idx, n, base):
         d.ellipse([84, fy + 16, 104, fy + 36], fill=c)
         d.text((124, fy), f, font=font("SemiBold", 42), fill=INK); fy += 62
     # watchdog question
-    qy = max(fy + 30, 1480)
+    qy = max(fy + 60, 1480)
     d.rounded_rectangle([80, qy, W - 80, 1800], 26, fill=(28, 22, 30))
     d.rectangle([80, qy + 20, 90, 1780], fill=RED)
     d.text((120, qy + 30), "WATCHDOG QUESTION", font=font("Black", 30), fill=RED)
@@ -88,8 +88,10 @@ def card(st, date, idx, n, base):
     sf = font("Medium", 30)
     for k, ln in enumerate(wrap(d, "Source: " + st["source"], sf, 500)[:2]):
         d.text((80, 1822 + k * 38), ln, font=sf, fill=MUTED)
+    # sticker mid-card: slapped across the top-right edge of the watchdog question box
     stk = sticker()
-    im.paste(stk, (W - 50 - stk.width, H - 10 - stk.height), stk)
+    stk = stk.resize((int(stk.width * 0.86), int(stk.height * 0.86)), Image.LANCZOS)
+    im.paste(stk, (W - 55 - stk.width, qy - int(stk.height * 0.55)), stk)
     return im
 
 def outro(data):
