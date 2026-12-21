@@ -31,7 +31,7 @@ def header(d, date, idx=None, n=None):
     d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
     if idx is not None:
-        bw = (W - 160 - 290 - (n - 1) * 14) / n
+        bw = (d.textlength("CA-7 WATCHDOG", font=font("Black", 54)) - (n - 1) * 14) / n
         for i in range(n):
             x = 80 + i * (bw + 14)
             d.rounded_rectangle([x, 232, x + bw, 240], 4, fill=INK if i <= idx else (60, 68, 88))
@@ -48,21 +48,26 @@ def sticker(angle=-6):
     return s.rotate(angle, resample=Image.BICUBIC, expand=True)
 
 def sticker_top(im, d):
-    """Compact sticker next to the CA-7 WATCHDOG title, left of the anchor frame."""
-    f = font("Black", 31)
-    lines = ("HOW IS YOUR", "TAX DOLLAR", "SPENT?")
-    bw = int(max(d.textlength(l, font=f) for l in lines)) + 28; bh = 3 * 36 + 18
-    s = Image.new("RGBA", (bw + 8, bh + 8), (0, 0, 0, 0)); sd = ImageDraw.Draw(s)
-    sd.rounded_rectangle([6, 8, bw + 6, bh + 8], 18, fill=(0, 0, 0, 90))
-    sd.rounded_rectangle([0, 0, bw, bh], 18, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=4)
-    for i, ln in enumerate(lines):
-        sd.text(((bw - sd.textlength(ln, font=f)) / 2, 8 + i * 36), ln, font=f, fill=(20, 20, 20, 255))
-    s = s.rotate(-5, resample=Image.BICUBIC, expand=True)
+    """Biggest sticker that fits between the CA-7 WATCHDOG title and the anchor frame."""
     title_r = 80 + d.textlength("CA-7 WATCHDOG", font=font("Black", 54))
     anchor_l = W - 65 - int(340 * ASCALE)
-    room = anchor_l - title_r - 14
-    if s.width > room:
-        s = s.resize((int(room), int(s.height * room / s.width)), Image.LANCZOS)
+    room_w, room_h = anchor_l - title_r - 16, 395 - 76   # stay above the headline
+    best = None
+    for lines in (("HOW", "IS YOUR", "TAX", "DOLLAR", "SPENT?"), ("HOW IS", "YOUR TAX", "DOLLAR", "SPENT?"), ("HOW IS YOUR", "TAX DOLLAR", "SPENT?")):
+        for size in range(70, 20, -1):
+            f = font("Black", size); lh = int(size * 1.12)
+            bw = int(max(d.textlength(l, font=f) for l in lines)) + int(size * 0.9)
+            bh = lh * len(lines) + int(size * 0.55)
+            s = Image.new("RGBA", (bw + 8, bh + 8), (0, 0, 0, 0)); sd = ImageDraw.Draw(s)
+            sd.rounded_rectangle([6, 8, bw + 6, bh + 8], 20, fill=(0, 0, 0, 90))
+            sd.rounded_rectangle([0, 0, bw, bh], 20, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=5)
+            for k, ln in enumerate(lines):
+                sd.text(((bw - sd.textlength(ln, font=f)) / 2, int(size * 0.2) + k * lh), ln, font=f, fill=(20, 20, 20, 255))
+            s = s.rotate(-4, resample=Image.BICUBIC, expand=True)
+            if s.width <= room_w and s.height <= room_h:
+                if best is None or size > best[0]: best = (size, s)
+                break
+    s = best[1]
     x = int(title_r + (anchor_l - title_r - s.width) / 2)
     im.paste(s, (x, 76), s)
 
