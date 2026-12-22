@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Daily Hukamnama meaning video. usage: make_hukam.py day.json out.mp4 [--stills]"""
+import hashlib, shutil, time
 import json, os, subprocess, sys, wave
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
@@ -221,7 +222,14 @@ def narrate(vos, bd, j, pace=PACE, meta_rate=META_RATE):
         sys.path.insert(0, HERE); import sam_voice; why = "his voice clip is not in " + sam_voice.DIR
         if sam_voice.available():
             try:
-                for i, v in enumerate(vos): sam_voice.speak(v, path(i), pace=pace)
+                t0 = time.time(); limit = float(os.environ.get("MAX_MINUTES", "0")) * 60
+                for i, v in enumerate(vos):  # finished cards are kept, so the same command can be run again to go on
+                    key = hashlib.sha256(f"{v}|{pace}".encode()).hexdigest()[:16]; done = f"{bd}/sam_{key}.wav"
+                    if not os.path.exists(done):
+                        if limit and time.time() - t0 > limit:
+                            print(f"NOT FINISHED: {i} of {len(vos)} cards spoken. Run the SAME command again now to continue.", flush=True); sys.exit(3)
+                        sam_voice.speak(v, done + ".part.wav", pace=pace); os.replace(done + ".part.wav", done)
+                    shutil.copy(done, path(i))
                 USED, why = "AI-cloned voice", ""
             except Exception as ex: why = repr(ex)
         if why:
