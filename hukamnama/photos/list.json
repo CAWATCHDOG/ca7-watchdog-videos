@@ -1,6 +1,6 @@
 [
  {
-  "file": "photos/darbar-sahib-sunrise.jpg",
+  "file": "photos/darbar-sahib-sam.jpg",
   "credit": "",
   "whole": [
    0,
@@ -9,6 +9,7 @@
    1
   ],
   "bottom": true,
-  "note": "Picture supplied by Sam (Dec 22, 2026); its creator is not known. No credit line: leave the 'Photo (cropped)' line out of the caption."
+  "note": "This picture belongs to Sam (he confirmed it on Dec 22, 2026); he made it with ChatGPT. In the caption leave out the 'Photo (cropped)' line, and write 'Meaning in simple words. AI-generated Punjabi voice and picture.' in place of the voice line. On YouTube the last line is 'This video uses an AI-generated voice and picture.'",
+  "ai": true
  }
 ]

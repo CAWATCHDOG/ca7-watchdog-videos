@@ -71,8 +71,13 @@ def voice_label():
     sys.path.insert(0, HERE); import sam_voice
     return "AI-cloned voice" if sam_voice.available() else "AI voice (Meta MMS)"
 
+def ai_label():
+    p = os.path.join(HERE, "..", "photos", "list.json")
+    ai = os.path.exists(p) and any(x.get("ai") for x in json.load(open(p)))
+    return voice_label() + (" and AI picture" if ai else "")
+
 def footer(d):
-    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  " + voice_label(), font=gfont(24), fill=(130, 140, 165), anchor="ma")
+    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  " + ai_label(), font=gfont(24), fill=(130, 140, 165), anchor="ma")
 
 def chip(d, y, pa, en):
     fp, fe = gfont(30, "Bold"), lfont(27, "Bold"); sep = "   ·   "
