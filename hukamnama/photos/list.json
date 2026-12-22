@@ -1,13 +1,14 @@
 [
  {
-  "file": "photos/darbar-sahib-night.jpg",
-  "credit": "shankar s., CC BY 2.0, Flickr",
-  "link": "https://www.flickr.com/photos/shankaronline/38222799154/",
+  "file": "photos/darbar-sahib-day.jpg",
+  "credit": "Swaran jeet singh dhami, CC BY-SA 4.0, Wikimedia Commons",
   "whole": [
    0,
-   0.06,
+   0,
    1,
-   0.9
-  ]
+   1
+  ],
+  "bottom": true,
+  "link": "https://commons.wikimedia.org/wiki/File:DARBAR_SAHIB.jpg"
  }
 ]

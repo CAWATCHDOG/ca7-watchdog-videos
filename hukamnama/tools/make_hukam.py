@@ -97,17 +97,26 @@ def intro_card(bg, j):
         y = block(d, y, t, f, WHITE if f.size > 36 else SOFT) + 14
     footer(d); return im
 
+PHOTO_BASE = H - 325  # the photo ends here, just above the footer, on every card
+
 def verse_card(bg, j, s):
-    im = bg.copy(); d = ImageDraw.Draw(im); header(d, j)
-    y = chip(d, 380, s["label_pa"], s["label_en"]) + 46
-    gf = gfont(58, "SemiBold")
-    for g in s["gurmukhi"]:
-        y = block(d, y, g, gf, GOLD, lh=1.5) + 10
-    y += 22; d.line((W / 2 - 120, y, W / 2 + 120, y), fill=GOLD_D, width=2); y += 40
-    d.text((W / 2, y), "ਅਰਥ", font=gfont(34, "Bold"), fill=GOLD_D, anchor="ma"); y += 62
-    y = block(d, y, s["pa"], gfont(42), WHITE, lh=1.55) + 30
-    d.text((W / 2, y), "MEANING", font=lfont(28, "Bold"), fill=GOLD_D, anchor="ma"); y += 52
-    y = block(d, y, s["en"], lfont(40), SOFT, lh=1.4)
+    """With a photo the text gets smaller step by step, until the whole photo fits under it."""
+    ph = daily_photo(j)
+    if ph:
+        q = Image.open(os.path.join(HERE, "..", ph["file"])); room = PHOTO_BASE - (W - 156) * q.height // q.width - 40
+    for z in (1, 0.95, 0.9, 0.86, 0.82, 0.78) if ph else (1,):
+        im = bg.copy(); d = ImageDraw.Draw(im); header(d, j); n = lambda v: round(v * z)
+        y = chip(d, 380 if z == 1 else 362, s["label_pa"], s["label_en"]) + n(46)
+        for g in s["gurmukhi"]: y = block(d, y, g, gfont(n(58), "SemiBold"), GOLD, lh=1.5) + n(10)
+        y += n(22); d.line((W / 2 - 120, y, W / 2 + 120, y), fill=GOLD_D, width=2); y += n(40) if z == 1 else n(28)
+        d.text((W / 2, y), "ਅਰਥ", font=gfont(n(34), "Bold"), fill=GOLD_D, anchor="ma"); y += n(62)
+        y = block(d, y, s["pa"], gfont(n(42)), WHITE, lh=1.55) + (30 if z == 1 else 16)
+        d.text((W / 2, y), "MEANING", font=lfont(n(28), "Bold"), fill=GOLD_D, anchor="ma"); y += n(52)
+        y = block(d, y, s["en"], lfont(n(40)), SOFT, lh=1.4)
+        if not ph or y <= room: break
+    if ph:
+        if y > PHOTO_BASE - 230: print("WARNING: no room for the photo, split this section:", s["label_en"])
+        else: photo(im, y - 4, PHOTO_BASE, ph, os.path.join(HERE, ".."))
     footer(d); return im, y
 
 def photo(im, y, base, ph, folder):
@@ -118,7 +127,7 @@ def photo(im, y, base, ph, folder):
     if "whole" in ph:  # show this part [x0, y0, x1, y1] (0 to 1) completely, never cropped further: for the Darbar Sahib
         q = ph["whole"]; p = p.crop((int(q[0] * p.width), int(q[1] * p.height), int(q[2] * p.width), int(q[3] * p.height)))
         w = int(min(w, (base - y - 44) * p.width / p.height)); x0 = (W - w) // 2
-    h = int(min(base - y - 44, 640, w * p.height / p.width)); y0 = y + 44 + (base - y - 44 - h) // 2
+    h = int(min(base - y - 44, 640, w * p.height / p.width)); y0 = base - h if ph.get("bottom") else y + 44 + (base - y - 44 - h) // 2
     if h < 230: print(f"WARNING: no room for the photo ({h}px), shorten the text")
     k = max(w / p.width, h / p.height)
     if k > 1.35: print(f"WARNING: photo too small, it will look blurry (x{k:.1f}):", ph["file"])
@@ -144,7 +153,7 @@ def lesson_card(bg, j):
     d.text((W / 2, y), "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ", font=gfont(46, "SemiBold"), fill=GOLD, anchor="ma")
     d.text((W / 2, y + (68 if ph else 80)), "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹਿ", font=gfont(46, "SemiBold"), fill=GOLD, anchor="ma")
     y = block(d, y + (144 if ph else 200), f"Full Shabad: Sri Guru Granth Sahib Ji, Ang {j['ang']}", lfont(28), SOFT)
-    if ph and H - 325 - y > 300: photo(im, y - 22, H - 325, ph, os.path.join(HERE, ".."))
+    if ph and H - 325 - y > 300: photo(im, y - 22, PHOTO_BASE, ph, os.path.join(HERE, ".."))
     footer(d); return im
 
 def tts(text, path, kok, lang="en"):
