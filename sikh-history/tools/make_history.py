@@ -2,7 +2,7 @@
 """Daily "Today in Sikh History" video. usage: make_history.py day.json out.mp4 [--stills]
 Reuses the drawing, voice and mixing code of hukamnama/tools/make_hukam.py.
 Section: label_pa,label_en,head_pa,pa,en,vo,scene(fort|river|gurdwara|mountains|book|village)."""
-import json, os, subprocess, sys
+import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -79,33 +79,23 @@ def close(bg, j):
     if j.get("date_note_en"): y = block(d, y, j["date_note_en"], lfont(29), SOFT, lh=1.4) + 24
     return im, block(d, y, "Sources: " + j["sources_short"], lfont(29), SOFT, lh=1.4)
 
+PACE, META_RATE = None, 1.5   # Sam, Dec 22 2026: his own voice at its normal speed (not slowed like the Hukamnama)
+
 def main():
-    j = json.load(open(sys.argv[1])); out = os.path.abspath(sys.argv[2])
+    j = json.load(open(sys.argv[1])); out = os.path.abspath(sys.argv[2]); stills = "--stills" in sys.argv
     bd = os.path.join(os.path.dirname(out), "build_sh"); os.makedirs(bd, exist_ok=True)
-    bg = m.background(); cards = []; vos = []
+    vos = [s["vo"] for s in j["sections"]] + [j["outro_vo"]]
+    durs = None if stills else m.narrate(vos, bd, {"voice_lang": "pa"}, PACE, META_RATE)  # first: the cards name the voice used
+    bg = m.background(frame=False); cards = []
     for i, s in enumerate(j["sections"]):
-        im, y = card(bg, j, s, i == 0); cards.append(im); vos.append(s["vo"])
+        im, y = card(bg, j, s, i == 0); cards.append(im)
         if y > LIMIT: print(f"WARNING: text too long ({y} > {LIMIT}) card {i}")
-    im, y = close(bg, j); cards.append(im); vos.append(j["outro_vo"])
+    im, y = close(bg, j); cards.append(im)
     if y > LIMIT: print(f"WARNING: text too long ({y} > {LIMIT}) closing card")
-    for i, c in enumerate(cards): c.save(f"{bd}/card_{i}.png")
-    if "--stills" in sys.argv: return
-    run = lambda *a: subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
-    v = open(f"{bd}/list.txt", "w"); a = open(f"{bd}/alist.txt", "w"); total = 0
-    for i, t in enumerate(vos):
-        dur = m.tts(t, f"{bd}/vo_{i}.wav", None, "pa"); lead = 0.25 if i == 0 else 0.5
-        sd = round((lead + dur + 0.7) * FPS) / FPS
-        run("-f", "lavfi", "-i", f"anullsrc=r=24000:cl=mono:d={lead}", "-i", f"{bd}/vo_{i}.wav", "-filter_complex",
-            f"[0][1]concat=n=2:v=0:a=1,apad=whole_dur={sd}", "-t", str(sd), f"{bd}/seg_{i}.wav")
-        run("-framerate", str(FPS), "-i", f"{bd}/card_{i}.png", "-vf", f"format=yuv420p,loop=-1:1,trim=duration={sd},"
-            + ("" if i == 0 else "fade=in:st=0:d=0.4,") + f"fade=out:st={sd-0.4}:d=0.4", "-c:v", "libx264", "-crf", "18",
-            "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", str(FPS), f"{bd}/scene_{i}.mp4")
-        v.write(f"file 'scene_{i}.mp4'\n"); a.write(f"file 'seg_{i}.wav'\n"); total += sd
-    v.close(); a.close(); m.drone(total, f"{bd}/drone.wav")
-    run("-f", "concat", "-safe", "0", "-i", f"{bd}/list.txt", "-c", "copy", f"{bd}/video.mp4")
-    run("-f", "concat", "-safe", "0", "-i", f"{bd}/alist.txt", "-i", f"{bd}/drone.wav", "-i", f"{bd}/video.mp4", "-filter_complex",
-        "[0][1]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7:level=false,aresample=48000[a]", "-map", "2:v", "-map", "[a]",
-        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out)
-    print(f"done {out} {total:.1f}s" + ("  WARNING: over 88 s, shorten the narration" if total > 88 else ""))
+    for i, c in enumerate(cards):
+        c = c.copy(); m.border(ImageDraw.Draw(c)); c.save(f"{bd}/card_{i}.png")
+    if stills: return
+    total = m.assemble(cards, durs, bd, out, plate=bg)
+    if total > 88: print("WARNING: over 88 s, shorten the narration")
 
 if __name__ == "__main__": main()

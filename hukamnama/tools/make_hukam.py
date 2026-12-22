@@ -165,8 +165,8 @@ def tighten(path):
     for x in parts: x[:n] *= f; x[-n:] *= f[::-1]
     a = np.concatenate(parts); sf.write(path, a, sr); return len(a) / sr
 
-def narrate(vos, bd, j):
-    """Speak every card. If Sam's voice fails on any card, the whole video uses the Meta voice, and it says so."""
+def narrate(vos, bd, j, pace=PACE, meta_rate=META_RATE):
+    """Speak every card (pace None = as fast as Sam speaks in his own recording). If Sam's voice fails on any card, the whole video uses the Meta voice, and it says so."""
     global USED
     lang = j.get("voice_lang", "en"); kok = None; path = lambda i: f"{bd}/vo_{i}.wav"
     if lang != "pa":
@@ -178,23 +178,27 @@ def narrate(vos, bd, j):
         sys.path.insert(0, HERE); import sam_voice; why = "his voice clip is not in " + sam_voice.DIR
         if sam_voice.available():
             try:
-                for i, v in enumerate(vos): sam_voice.speak(v, path(i), pace=PACE)
+                for i, v in enumerate(vos): sam_voice.speak(v, path(i), pace=pace)
                 USED, why = "AI-cloned voice", ""
             except Exception as ex: why = repr(ex)
         if why:
             print("VOICE FALLBACK: Meta voice used, not Sam's:", why, flush=True)
             from mms_pa import speak
-            for i, v in enumerate(vos): speak(v, path(i), rate=META_RATE, steady=True)
+            for i, v in enumerate(vos): speak(v, path(i), rate=meta_rate, steady=True)
             USED = "AI voice (Meta MMS)"
     print("VOICE USED:", USED, flush=True)
     return [tighten(path(i)) for i in range(len(vos))]
 
-def film(cards, frames, path):
-    """One continuous shot: slow zoom, drifting gold dust, fixed gold border, short dissolves, never black, never still."""
+def film(cards, frames, path, plate=None):
+    """One continuous shot: slow zoom, drifting gold dust, fixed gold border, short dissolves, never black, never still.
+    plate: a still background shown outside the gold frame, for cards whose picture reaches the frame."""
     line = Image.new("L", (W, H), 0); d = ImageDraw.Draw(line)
     d.rounded_rectangle((34, 34, W - 34, H - 34), 36, outline=255, width=3)
     mask = np.array(line) > 0
     rim = Image.new("RGB", (W, H)); border(ImageDraw.Draw(rim)); rim = np.array(rim); mask |= rim.any(2)
+    if plate is not None:
+        inner = Image.new("L", (W, H), 0); ImageDraw.Draw(inner).rounded_rectangle((48, 48, W - 48, H - 48), 28, fill=255)
+        rim = np.where(mask[..., None], rim, np.array(plate.convert("RGB"))); mask |= np.array(inner) == 0
     rng = np.random.default_rng(5); N = 26
     px, py, vy = rng.uniform(70, W - 70, N), rng.uniform(0, H, N), rng.uniform(18, 46, N)
     ph, rad = rng.uniform(0, 6.28, N), rng.integers(3, 7, N)
@@ -224,6 +228,23 @@ def film(cards, frames, path):
     ff.stdin.close()
     if ff.wait(): raise RuntimeError("ffmpeg failed while filming the cards")
 
+def assemble(cards, durs, bd, out, plate=None):
+    """Put the narration files vo_*.wav, the drone and the moving cards together. Returns the length in seconds."""
+    import soundfile as sf
+    frames, sound, sr = [], [], 24000
+    for i, dur in enumerate(durs):
+        lead = LEAD0 if i == 0 else LEAD; tail = 0.8 if i == len(durs) - 1 else TAIL
+        n = int(np.ceil((lead + dur + tail) * FPS)); a, r = sf.read(f"{bd}/vo_{i}.wav", dtype="float32"); assert r == sr
+        seg = np.zeros(n * sr // FPS, np.float32); at = int(lead * sr); seg[at:at + len(a)] = a
+        frames.append(n); sound.append(seg)
+    total = sum(frames) / FPS; sf.write(f"{bd}/voice.wav", np.concatenate(sound), sr)
+    drone(total, f"{bd}/drone.wav"); film(cards, frames, f"{bd}/video.mp4", plate)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{bd}/voice.wav", "-i", f"{bd}/drone.wav",
+                    "-i", f"{bd}/video.mp4", "-filter_complex", "[0][1]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7:level=false,aresample=48000[a]",
+                    "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out + ".tmp.mp4"], check=True)
+    os.replace(out + ".tmp.mp4", out)
+    print(f"done {out} {total:.1f}s", flush=True); return total
+
 def main():
     j = json.load(open(sys.argv[1])); out = sys.argv[2]; stills = "--stills" in sys.argv
     bd = os.path.join(os.path.dirname(os.path.abspath(out)), "build_hk"); os.makedirs(bd, exist_ok=True)
@@ -239,20 +260,7 @@ def main():
     for i, c in enumerate(cards):
         c = c.copy(); border(ImageDraw.Draw(c)); c.save(f"{bd}/card_{i}.png")
     if stills: return
-    import soundfile as sf
-    frames, sound, sr = [], [], 24000
-    for i, dur in enumerate(durs):
-        lead = LEAD0 if i == 0 else LEAD; tail = 0.8 if i == len(durs) - 1 else TAIL
-        n = int(np.ceil((lead + dur + tail) * FPS)); a, r = sf.read(f"{bd}/vo_{i}.wav", dtype="float32"); assert r == sr
-        seg = np.zeros(n * sr // FPS, np.float32); at = int(lead * sr); seg[at:at + len(a)] = a
-        frames.append(n); sound.append(seg)
-    total = sum(frames) / FPS; sf.write(f"{bd}/voice.wav", np.concatenate(sound), sr)
-    drone(total, f"{bd}/drone.wav"); film(cards, frames, f"{bd}/video.mp4")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{bd}/voice.wav", "-i", f"{bd}/drone.wav",
-                    "-i", f"{bd}/video.mp4", "-filter_complex", "[0][1]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7:level=false,aresample=48000[a]",
-                    "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out + ".tmp.mp4"], check=True)
-    os.replace(out + ".tmp.mp4", out)
-    print(f"done {out} {total:.1f}s")
+    assemble(cards, durs, bd, out)
 
 if __name__ == "__main__":
     main()
