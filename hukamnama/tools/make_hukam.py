@@ -243,7 +243,7 @@ def film(cards, frames, path, plate=None):
         g = np.zeros((8 * r + 1, 8 * r + 1), np.float32); cv2.circle(g, (4 * r, 4 * r), r, 1.0, -1, cv2.LINE_AA)
         dots[r] = cv2.GaussianBlur(g, (0, 0), r * 0.8)[..., None] * np.array(GOLD, np.float32)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
+                           "-c:v", "libx264", "-crf", "21", "-preset", "fast", "-maxrate", "4M", "-bufsize", "8M", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
     arr = [np.array(c.convert("RGB")) for c in cards]; k = 0
     def zoomed(i, z):
         return cv2.warpAffine(arr[i], np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H),
