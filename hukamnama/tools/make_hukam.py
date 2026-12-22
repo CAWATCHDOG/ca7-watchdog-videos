@@ -110,14 +110,41 @@ def verse_card(bg, j, s):
     y = block(d, y, s["en"], lfont(40), SOFT, lh=1.4)
     footer(d); return im, y
 
+def photo(im, y, base, ph, folder):
+    """A real photo in a gold frame between the text and the footer, cropped to fit, never stretched, credit on the picture."""
+    p = Image.open(os.path.join(folder, ph["file"])).convert("RGB")
+    x0, w = 78, W - 156
+    if "whole" not in ph and base - y - 44 < 0.85 * min(640, w * p.height / p.width): ph = {**ph, "whole": [0, 0, 1, 1]}  # little room: shrink, don't cut off domes
+    if "whole" in ph:  # show this part [x0, y0, x1, y1] (0 to 1) completely, never cropped further: for the Darbar Sahib
+        q = ph["whole"]; p = p.crop((int(q[0] * p.width), int(q[1] * p.height), int(q[2] * p.width), int(q[3] * p.height)))
+        w = int(min(w, (base - y - 44) * p.width / p.height)); x0 = (W - w) // 2
+    h = int(min(base - y - 44, 640, w * p.height / p.width)); y0 = y + 44 + (base - y - 44 - h) // 2
+    if h < 230: print(f"WARNING: no room for the photo ({h}px), shorten the text")
+    k = max(w / p.width, h / p.height)
+    if k > 1.35: print(f"WARNING: photo too small, it will look blurry (x{k:.1f}):", ph["file"])
+    p = p.resize((max(w, round(p.width * k)), max(h, round(p.height * k))), Image.LANCZOS); fx, fy = ph.get("focus", [0.5, 0.5])
+    a, b = int((p.width - w) * fx), int((p.height - h) * fy); p = p.crop((a, b, a + w, b + h))
+    m2 = Image.new("L", (w * 2, h * 2), 0); ImageDraw.Draw(m2).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 48, fill=255)
+    f = lfont(22, "Medium"); d = ImageDraw.Draw(p, "RGBA"); t = "Photo: " + ph["credit"]; tw = d.textlength(t, font=f)
+    if tw > w - 60: print("WARNING: photo credit too long")
+    d.rounded_rectangle((w - tw - 34, h - 46, w - 12, h - 10), 10, fill=(0, 0, 0, 150)); d.text((w - 23, h - 28), t, font=f, fill=WHITE, anchor="rm")
+    im.paste(p, (x0, y0), m2.resize((w, h), Image.LANCZOS))
+    ImageDraw.Draw(im).rounded_rectangle((x0, y0, x0 + w - 1, y0 + h - 1), 24, outline=GOLD_D, width=3)
+
+def daily_photo(j):
+    """The Darbar Sahib photo for this day from photos/list.json: [{"file","credit","focus","link"}]; None if there is none."""
+    p = os.path.join(HERE, "..", "photos", "list.json"); L = json.load(open(p)) if os.path.exists(p) else []
+    return L[sum(map(ord, j["date_en"])) % len(L)] if L else None
+
 def lesson_card(bg, j):
-    im = bg.copy(); d = ImageDraw.Draw(im); header(d, j)
-    y = chip(d, 430, "ਅੱਜ ਦੀ ਸਿੱਖਿਆ", "TODAY'S LESSON") + 90
-    y = block(d, y, j["lesson_pa"], gfont(58, "SemiBold"), GOLD, lh=1.55) + 60
-    y = block(d, y, j["lesson_en"], lfont(48, "Medium"), WHITE, lh=1.35) + 120
+    ph = daily_photo(j); im = bg.copy(); d = ImageDraw.Draw(im); header(d, j)
+    y = chip(d, 390 if ph else 430, "ਅੱਜ ਦੀ ਸਿੱਖਿਆ", "TODAY'S LESSON") + (50 if ph else 90)
+    y = block(d, y, j["lesson_pa"], gfont(52 if ph else 58, "SemiBold"), GOLD, lh=1.45 if ph else 1.55) + (26 if ph else 60)
+    y = block(d, y, j["lesson_en"], lfont(42 if ph else 48, "Medium"), WHITE, lh=1.35) + (36 if ph else 120)
     d.text((W / 2, y), "ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖ਼ਾਲਸਾ", font=gfont(46, "SemiBold"), fill=GOLD, anchor="ma")
-    d.text((W / 2, y + 80), "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹਿ", font=gfont(46, "SemiBold"), fill=GOLD, anchor="ma")
-    block(d, y + 200, f"Full Shabad: Sri Guru Granth Sahib Ji, Ang {j['ang']}", lfont(28), SOFT)
+    d.text((W / 2, y + (68 if ph else 80)), "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹਿ", font=gfont(46, "SemiBold"), fill=GOLD, anchor="ma")
+    y = block(d, y + (144 if ph else 200), f"Full Shabad: Sri Guru Granth Sahib Ji, Ang {j['ang']}", lfont(28), SOFT)
+    if ph and H - 325 - y > 300: photo(im, y - 22, H - 325, ph, os.path.join(HERE, ".."))
     footer(d); return im
 
 def tts(text, path, kok, lang="en"):
