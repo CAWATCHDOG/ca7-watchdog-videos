@@ -62,8 +62,12 @@ def header(d, j):
     d.text((W / 2, 268), f"{j['date_en']}  ·  Ang {j['ang']}", font=lfont(28), fill=SOFT, anchor="ma")
     d.line((W / 2 - 160, 328, W / 2 + 160, 328), fill=GOLD_D, width=2)
 
+def voice_label():
+    sys.path.insert(0, HERE); import sam_voice
+    return "AI-cloned voice" if sam_voice.available() else "AI voice (Meta MMS)"
+
 def footer(d):
-    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  AI voice (Meta MMS)", font=gfont(24), fill=(130, 140, 165), anchor="ma")
+    d.text((W / 2, H - 300), "ਸਰਲ ਅਰਥ  ·  Meaning in simple words  ·  " + voice_label(), font=gfont(24), fill=(130, 140, 165), anchor="ma")
 
 def chip(d, y, pa, en):
     fp, fe = gfont(30, "Bold"), lfont(27, "Bold"); sep = "   ·   "
@@ -113,8 +117,10 @@ def lesson_card(bg, j):
 
 def tts(text, path, kok, lang="en"):
     import soundfile as sf
-    if lang == "pa":  # Meta MMS Punjabi voice (non-commercial licence)
-        sys.path.insert(0, HERE); from mms_pa import speak
+    if lang == "pa":  # Sam's cloned voice if his private clip is here, else Meta MMS (both non-commercial)
+        sys.path.insert(0, HERE); import sam_voice
+        if sam_voice.available(): return sam_voice.speak(text, path)
+        from mms_pa import speak
         return speak(text, path)
     if lang == "pa-hi":  # fallback: Punjabi read by Kokoro's Hindi voice via Devanagari
         sys.path.insert(0, HERE); from g2d import gur2dev

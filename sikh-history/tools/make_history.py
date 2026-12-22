@@ -58,7 +58,7 @@ def base(bg, j, kind):
     d.text((W / 2, 214), "TODAY IN SIKH HISTORY", font=lfont(32, "SemiBold"), fill=WHITE, anchor="ma")
     d.text((W / 2, 262), j["date_en"], font=lfont(28), fill=SOFT, anchor="ma")
     d.line((W / 2 - 160, 318, W / 2 + 160, 318), fill=GOLD_D, width=2)
-    d.text((W / 2, 1612), "AI voice (Meta MMS)", font=lfont(24), fill=(130, 140, 165), anchor="ma")
+    d.text((W / 2, 1612), m.voice_label(), font=lfont(24), fill=(130, 140, 165), anchor="ma")
     return im, d
 
 def card(bg, j, s, first):
