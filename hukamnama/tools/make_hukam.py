@@ -147,7 +147,7 @@ def drone(seconds, path, sr=24000):
     sf.write(path, (out * fade).astype(np.float32), sr)
 
 LEAD0, LEAD, TAIL = 0.2, 0.1, 0.25   # silence before the first card's voice, before each later one, after each one (s)
-PACE, META_RATE = 36, 0.92           # Sam, Dec 21 2026: 20% slower than before (was 45 bytes of text a second, Meta rate 1.5; 0.92 measures 20% slower because the model rounds sounds up)
+PACE, META_RATE = 33, 0.92  # Sam, Dec 21 2026: 20% slower than before (about 36 bytes of text a second once pauses are trimmed, was 45; Meta rate 1.5; 0.92 measures 20% slower because the model rounds sounds up)
 MAX_PAUSE = 0.2                      # longest silence allowed inside a card's narration (s)
 ZOOM, MIX = 0.05, 6                  # zoom per card (in, then out, and so on); frames of cross-dissolve between cards
 
