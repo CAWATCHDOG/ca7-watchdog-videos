@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Daily "Today in Sikh History" video. usage: make_history.py day.json out.mp4 [--stills]
 Reuses the drawing, voice and mixing code of hukamnama/tools/make_hukam.py.
-Section: label_pa,label_en,head_pa,pa,en,vo,scene(fort|river|gurdwara|mountains|book|village)."""
+Section: label_pa,label_en,head_pa,pa,en,vo,scene(fort|river|gurdwara|mountains|book|village).
+Optional photo per section, and close_photo for the last card: {"file": "photos/x.jpg" (relative to sikh-history/),
+"credit": "Name, CC BY 3.0, Wikimedia Commons", "focus": [0.5, 0.5]}. Without a photo the drawn scene is used."""
 import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -52,8 +54,26 @@ def scene(im, kind):
     L = L.resize((W, 300), Image.LANCZOS); im.paste(L, (0, BASE - 300), L)
     ImageDraw.Draw(im).line((52, BASE, W - 52, BASE), fill=GOLD_D, width=2)
 
+def photo(im, y, ph):
+    """A real photo in a gold frame between the text and the footer, cropped to fit, never stretched, credit on the picture."""
+    p = Image.open(os.path.join(HERE, "..", ph["file"])).convert("RGB")
+    x0, w = 78, W - 156; h = int(min(BASE - y - 44, 640, w * p.height / p.width)); y0 = y + 44 + (BASE - y - 44 - h) // 2
+    if h < 230: print(f"WARNING: no room for the photo ({h}px), shorten the text")
+    k = max(w / p.width, h / p.height)
+    if k > 1.35: print(f"WARNING: photo too small, it will look blurry (x{k:.1f}):", ph["file"])
+    p = p.resize((max(w, round(p.width * k)), max(h, round(p.height * k))), Image.LANCZOS); fx, fy = ph.get("focus", [0.5, 0.5])
+    a, b = int((p.width - w) * fx), int((p.height - h) * fy); p = p.crop((a, b, a + w, b + h))
+    m2 = Image.new("L", (w * 2, h * 2), 0); ImageDraw.Draw(m2).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 48, fill=255)
+    f = lfont(22, "Medium"); d = ImageDraw.Draw(p, "RGBA"); t = "Photo: " + ph["credit"]; tw = d.textlength(t, font=f)
+    if tw > w - 60: print("WARNING: photo credit too long")
+    d.rounded_rectangle((w - tw - 34, h - 46, w - 12, h - 10), 10, fill=(0, 0, 0, 150)); d.text((w - 23, h - 28), t, font=f, fill=WHITE, anchor="rm")
+    im.paste(p, (x0, y0), m2.resize((w, h), Image.LANCZOS))
+    ImageDraw.Draw(im).rounded_rectangle((x0, y0, x0 + w - 1, y0 + h - 1), 24, outline=GOLD_D, width=3)
+
 def base(bg, j, kind):
-    im = bg.copy(); scene(im, kind); d = ImageDraw.Draw(im)
+    im = bg.copy()
+    if kind: scene(im, kind)
+    d = ImageDraw.Draw(im)
     d.text((W / 2, 112), "ਅੱਜ ਦਾ ਸਿੱਖ ਇਤਿਹਾਸ", font=gfont(64, "Bold"), fill=GOLD, anchor="ma")
     d.text((W / 2, 214), "TODAY IN SIKH HISTORY", font=lfont(32, "SemiBold"), fill=WHITE, anchor="ma")
     d.text((W / 2, 262), j["date_en"], font=lfont(28), fill=SOFT, anchor="ma")
@@ -62,22 +82,26 @@ def base(bg, j, kind):
     return im, d
 
 def card(bg, j, s, first):
-    im, d = base(bg, j, s.get("scene", "village")); y = 360
+    ph = s.get("photo"); im, d = base(bg, j, None if ph else s.get("scene", "village")); y = 360
     if first:
         d.text((W / 2, y - 10), j["year"], font=lfont(110, "Bold"), fill=GOLD, anchor="ma"); y += 150
     y = chip(d, y, s["label_pa"], s["label_en"]) + 34
     y = block(d, y, s["head_pa"], gfont(58, "Bold"), GOLD, lh=1.45) + 18
     y = block(d, y, s["pa"], gfont(48), WHITE, lh=1.5) + 26
     d.line((W / 2 - 90, y, W / 2 + 90, y), fill=GOLD_D, width=2); y += 28
-    return im, block(d, y, s["en"], lfont(42), SOFT, lh=1.38)
+    y = block(d, y, s["en"], lfont(42), SOFT, lh=1.38)
+    if ph: photo(im, y, ph)
+    return im, y
 
 def close(bg, j):
-    im, d = base(bg, j, "gurdwara")
+    ph = j.get("close_photo"); im, d = base(bg, j, None if ph else "gurdwara")
     y = chip(d, 390, "ਯਾਦ ਰੱਖੀਏ", "REMEMBER") + 60
     y = block(d, y, j["lesson_pa"], gfont(54, "SemiBold"), GOLD, lh=1.5) + 34
     y = block(d, y, j["lesson_en"], lfont(42, "Medium"), WHITE, lh=1.35) + 50
     if j.get("date_note_en"): y = block(d, y, j["date_note_en"], lfont(29), SOFT, lh=1.4) + 24
-    return im, block(d, y, "Sources: " + j["sources_short"], lfont(29), SOFT, lh=1.4)
+    y = block(d, y, "Sources: " + j["sources_short"], lfont(29), SOFT, lh=1.4)
+    if ph: photo(im, y, ph)
+    return im, y
 
 PACE, META_RATE = None, 1.5   # Sam, Dec 22 2026: his own voice at its normal speed (not slowed like the Hukamnama)
 
