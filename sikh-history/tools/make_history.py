@@ -54,21 +54,7 @@ def scene(im, kind):
     L = L.resize((W, 300), Image.LANCZOS); im.paste(L, (0, BASE - 300), L)
     ImageDraw.Draw(im).line((52, BASE, W - 52, BASE), fill=GOLD_D, width=2)
 
-def photo(im, y, ph):
-    """A real photo in a gold frame between the text and the footer, cropped to fit, never stretched, credit on the picture."""
-    p = Image.open(os.path.join(HERE, "..", ph["file"])).convert("RGB")
-    x0, w = 78, W - 156; h = int(min(BASE - y - 44, 640, w * p.height / p.width)); y0 = y + 44 + (BASE - y - 44 - h) // 2
-    if h < 230: print(f"WARNING: no room for the photo ({h}px), shorten the text")
-    k = max(w / p.width, h / p.height)
-    if k > 1.35: print(f"WARNING: photo too small, it will look blurry (x{k:.1f}):", ph["file"])
-    p = p.resize((max(w, round(p.width * k)), max(h, round(p.height * k))), Image.LANCZOS); fx, fy = ph.get("focus", [0.5, 0.5])
-    a, b = int((p.width - w) * fx), int((p.height - h) * fy); p = p.crop((a, b, a + w, b + h))
-    m2 = Image.new("L", (w * 2, h * 2), 0); ImageDraw.Draw(m2).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 48, fill=255)
-    f = lfont(22, "Medium"); d = ImageDraw.Draw(p, "RGBA"); t = "Photo: " + ph["credit"]; tw = d.textlength(t, font=f)
-    if tw > w - 60: print("WARNING: photo credit too long")
-    d.rounded_rectangle((w - tw - 34, h - 46, w - 12, h - 10), 10, fill=(0, 0, 0, 150)); d.text((w - 23, h - 28), t, font=f, fill=WHITE, anchor="rm")
-    im.paste(p, (x0, y0), m2.resize((w, h), Image.LANCZOS))
-    ImageDraw.Draw(im).rounded_rectangle((x0, y0, x0 + w - 1, y0 + h - 1), 24, outline=GOLD_D, width=3)
+def photo(im, y, ph): return m.photo(im, y, BASE, ph, os.path.join(HERE, ".."))
 
 def base(bg, j, kind):
     im = bg.copy()
