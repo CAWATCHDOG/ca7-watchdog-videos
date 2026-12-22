@@ -41,7 +41,11 @@ def block(d, y, text, font, fill, maxw=W - 2 * MX, lh=1.42, align="center"):
         y += int(font.size * lh)
     return y
 
-def background():
+def border(d):
+    d.rounded_rectangle((34, 34, W - 34, H - 34), 36, outline=GOLD_D, width=3)
+    d.rounded_rectangle((48, 48, W - 48, H - 48), 28, outline=(90, 70, 35), width=1)
+
+def background(frame=True):
     yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
     top, bot = np.array([14, 22, 52], np.float32), np.array([6, 9, 22], np.float32)
     img = (top * (1 - yy[..., None]) + bot * yy[..., None]).repeat(W, axis=1)
@@ -51,9 +55,7 @@ def background():
     q = cv2.GaussianBlur(q, (0, 0), 70); q = cv2.resize(q, (W, H)) * 0.35
     img = img + q[..., None] * np.array([110, 78, 22], np.float32)
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((34, 34, W - 34, H - 34), 36, outline=GOLD_D, width=3)
-    d.rounded_rectangle((48, 48, W - 48, H - 48), 28, outline=(90, 70, 35), width=1)
+    if frame: border(ImageDraw.Draw(im))
     return im
 
 def header(d, j):
@@ -62,7 +64,10 @@ def header(d, j):
     d.text((W / 2, 268), f"{j['date_en']}  ·  Ang {j['ang']}", font=lfont(28), fill=SOFT, anchor="ma")
     d.line((W / 2 - 160, 328, W / 2 + 160, 328), fill=GOLD_D, width=2)
 
+USED = None  # voice that really narrated this video, once it is known
+
 def voice_label():
+    if USED: return USED
     sys.path.insert(0, HERE); import sam_voice
     return "AI-cloned voice" if sam_voice.available() else "AI voice (Meta MMS)"
 
@@ -141,42 +146,108 @@ def drone(seconds, path, sr=24000):
     import soundfile as sf
     sf.write(path, (out * fade).astype(np.float32), sr)
 
+LEAD0, LEAD, TAIL = 0.2, 0.1, 0.25   # silence before the first card's voice, before each later one, after each one (s)
+MAX_PAUSE = 0.2                      # longest silence allowed inside a card's narration (s)
+ZOOM, MIX = 0.05, 6                  # zoom per card (in, then out, and so on); frames of cross-dissolve between cards
+
+def tighten(path):
+    """Trim silence at both ends and cap every pause inside the narration at MAX_PAUSE. Returns the new length."""
+    import soundfile as sf
+    a, sr = sf.read(path, dtype="float32"); n = sr // 100
+    e = np.sqrt((a[:len(a) // n * n].reshape(-1, n) ** 2).mean(1)); loud = np.where(e > 0.012 * np.abs(a).max())[0]
+    a0, a1 = max(0, loud[0] - 3), min(len(e), loud[-1] + 6); cap = int(MAX_PAUSE * 100)
+    parts, start = [], a0
+    for p, q in zip(loud[:-1], loud[1:]):
+        if q - p - 1 > cap:  # keep half of the cap on each side of the cut
+            parts.append(a[start * n:(p + 1 + cap // 2) * n].copy()); start = q - (cap - cap // 2)
+    parts.append(a[start * n:a1 * n].copy()); f = np.linspace(0, 1, n, dtype=np.float32)
+    for x in parts: x[:n] *= f; x[-n:] *= f[::-1]
+    a = np.concatenate(parts); sf.write(path, a, sr); return len(a) / sr
+
+def narrate(vos, bd, j):
+    """Speak every card. If Sam's voice fails on any card, the whole video uses the Meta voice, and it says so."""
+    global USED
+    lang = j.get("voice_lang", "en"); kok = None; path = lambda i: f"{bd}/vo_{i}.wav"
+    if lang != "pa":
+        from kokoro_onnx import Kokoro
+        kok = Kokoro(os.path.join(HERE, "tts", "kokoro-v1.0.onnx"), os.path.join(HERE, "tts", "voices-v1.0.bin"))
+        USED = "AI voice"
+        for i, v in enumerate(vos): tts(v, path(i), kok, lang)
+    else:
+        sys.path.insert(0, HERE); import sam_voice; why = "his voice clip is not in " + sam_voice.DIR
+        if sam_voice.available():
+            try:
+                for i, v in enumerate(vos): sam_voice.speak(v, path(i))
+                USED, why = "AI-cloned voice", ""
+            except Exception as ex: why = repr(ex)
+        if why:
+            print("VOICE FALLBACK: Meta voice used, not Sam's:", why, flush=True)
+            from mms_pa import speak
+            for i, v in enumerate(vos): speak(v, path(i))
+            USED = "AI voice (Meta MMS)"
+    print("VOICE USED:", USED, flush=True)
+    return [tighten(path(i)) for i in range(len(vos))]
+
+def film(cards, frames, path):
+    """One continuous shot: slow zoom, drifting gold dust, fixed gold border, short dissolves, never black, never still."""
+    line = Image.new("L", (W, H), 0); d = ImageDraw.Draw(line)
+    d.rounded_rectangle((34, 34, W - 34, H - 34), 36, outline=255, width=3)
+    mask = np.array(line) > 0
+    rim = Image.new("RGB", (W, H)); border(ImageDraw.Draw(rim)); rim = np.array(rim); mask |= rim.any(2)
+    rng = np.random.default_rng(5); N = 26
+    px, py, vy = rng.uniform(70, W - 70, N), rng.uniform(0, H, N), rng.uniform(18, 46, N)
+    ph, rad = rng.uniform(0, 6.28, N), rng.integers(3, 7, N)
+    dots = {}
+    for r in set(rad.tolist()):
+        g = np.zeros((8 * r + 1, 8 * r + 1), np.float32); cv2.circle(g, (4 * r, 4 * r), r, 1.0, -1, cv2.LINE_AA)
+        dots[r] = cv2.GaussianBlur(g, (0, 0), r * 0.8)[..., None] * np.array(GOLD, np.float32)
+    ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                           "-c:v", "libx264", "-crf", "19", "-preset", "veryfast", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
+    arr = [np.array(c.convert("RGB")) for c in cards]; k = 0
+    def zoomed(i, z):
+        return cv2.warpAffine(arr[i], np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H),
+                              flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    for i, n in enumerate(frames):
+        for f in range(n):
+            u = f / n; z = 1 + ZOOM * (u if i % 2 == 0 else 1 - u)
+            im = zoomed(i, z)
+            if i and f < MIX: im = cv2.addWeighted(im, (f + 1) / (MIX + 1), zoomed(i - 1, z), 1 - (f + 1) / (MIX + 1), 0)
+            t = k / FPS; k += 1
+            for a in range(N):
+                r = int(rad[a]); s = 4 * r; x = int(px[a] + 22 * np.sin(0.5 * t + ph[a])); y = int((py[a] - vy[a] * t) % H)
+                if s < y < H - s - 1 and s < x < W - s - 1:
+                    roi = im[y - s:y + s + 1, x - s:x + s + 1]
+                    roi[:] = np.minimum(255, roi + dots[r] * (0.30 + 0.18 * np.sin(1.3 * t + ph[a]))).astype(np.uint8)
+            im[mask] = rim[mask]
+            ff.stdin.write(im.tobytes())
+    ff.stdin.close()
+    if ff.wait(): raise RuntimeError("ffmpeg failed while filming the cards")
+
 def main():
-    j = json.load(open(sys.argv[1])); out = sys.argv[2]
+    j = json.load(open(sys.argv[1])); out = sys.argv[2]; stills = "--stills" in sys.argv
     bd = os.path.join(os.path.dirname(os.path.abspath(out)), "build_hk"); os.makedirs(bd, exist_ok=True)
-    bg = background()
-    cards, vos = [], []
-    if j.get("intro_vo"):
-        cards.append(intro_card(bg, j)); vos.append(j["intro_vo"])
+    vos = ([j["intro_vo"]] if j.get("intro_vo") else []) + [s["vo"] for s in j["sections"]] + [j["outro_vo"]]
+    durs = None if stills else narrate(vos, bd, j)  # first, so that the cards name the voice really used
+    bg = background(frame=False); cards = []
+    if j.get("intro_vo"): cards.append(intro_card(bg, j))
     for s in j["sections"]:
         im, bottom = verse_card(bg, j, s)
         if bottom > H - 330: print(f"WARNING: text too long ({bottom})", s["label_en"])
-        cards.append(im); vos.append(s["vo"])
-    cards.append(lesson_card(bg, j)); vos.append(j["outro_vo"])
-    for i, c in enumerate(cards): c.save(f"{bd}/card_{i}.png")
-    if "--stills" in sys.argv: return
-    kok = None
-    if j.get("voice_lang", "en") != "pa":
-        from kokoro_onnx import Kokoro
-        kok = Kokoro(os.path.join(HERE, "tts", "kokoro-v1.0.onnx"), os.path.join(HERE, "tts", "voices-v1.0.bin"))
-    lst = open(f"{bd}/list.txt", "w"); alst = open(f"{bd}/alist.txt", "w"); total = 0
-    for i, v in enumerate(vos):
-        dur = tts(v, f"{bd}/vo_{i}.wav", kok, j.get("voice_lang", "en"))
-        lead, tail = (0.25 if i == 0 else 0.6), 0.9
-        sd = round((lead + dur + tail) * FPS) / FPS
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r=24000:cl=mono:d={lead}",
-                        "-i", f"{bd}/vo_{i}.wav", "-filter_complex", f"[0][1]concat=n=2:v=0:a=1,apad=whole_dur={sd}",
-                        "-t", str(sd), f"{bd}/seg_{i}.wav"], check=True)
-        tmp = f"{bd}/scene_{i}.tmp.mp4"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{bd}/card_{i}.png", "-vf",
-                        f"format=yuv420p,loop=-1:1,trim=duration={sd}," + ("" if i == 0 else "fade=in:st=0:d=0.4,") + f"fade=out:st={sd-0.4}:d=0.4",
-                        "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", str(FPS), tmp], check=True)
-        os.replace(tmp, f"{bd}/scene_{i}.mp4")
-        lst.write(f"file 'scene_{i}.mp4'\n"); alst.write(f"file 'seg_{i}.wav'\n"); total += sd
-    lst.close(); alst.close()
-    drone(total, f"{bd}/drone.wav")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{bd}/list.txt", "-c", "copy", f"{bd}/video.mp4"], check=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{bd}/alist.txt", "-i", f"{bd}/drone.wav",
+        cards.append(im)
+    cards.append(lesson_card(bg, j))
+    for i, c in enumerate(cards):
+        c = c.copy(); border(ImageDraw.Draw(c)); c.save(f"{bd}/card_{i}.png")
+    if stills: return
+    import soundfile as sf
+    frames, sound, sr = [], [], 24000
+    for i, dur in enumerate(durs):
+        lead = LEAD0 if i == 0 else LEAD; tail = 0.8 if i == len(durs) - 1 else TAIL
+        n = int(np.ceil((lead + dur + tail) * FPS)); a, r = sf.read(f"{bd}/vo_{i}.wav", dtype="float32"); assert r == sr
+        seg = np.zeros(n * sr // FPS, np.float32); at = int(lead * sr); seg[at:at + len(a)] = a
+        frames.append(n); sound.append(seg)
+    total = sum(frames) / FPS; sf.write(f"{bd}/voice.wav", np.concatenate(sound), sr)
+    drone(total, f"{bd}/drone.wav"); film(cards, frames, f"{bd}/video.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{bd}/voice.wav", "-i", f"{bd}/drone.wav",
                     "-i", f"{bd}/video.mp4", "-filter_complex", "[0][1]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.7:level=false,aresample=48000[a]",
                     "-map", "2:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out + ".tmp.mp4"], check=True)
     os.replace(out + ".tmp.mp4", out)
