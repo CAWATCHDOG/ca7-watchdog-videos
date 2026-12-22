@@ -147,6 +147,7 @@ def drone(seconds, path, sr=24000):
     sf.write(path, (out * fade).astype(np.float32), sr)
 
 LEAD0, LEAD, TAIL = 0.2, 0.1, 0.25   # silence before the first card's voice, before each later one, after each one (s)
+PACE, META_RATE = 36, 0.92           # Sam, Dec 21 2026: 20% slower than before (was 45 bytes of text a second, Meta rate 1.5; 0.92 measures 20% slower because the model rounds sounds up)
 MAX_PAUSE = 0.2                      # longest silence allowed inside a card's narration (s)
 ZOOM, MIX = 0.05, 6                  # zoom per card (in, then out, and so on); frames of cross-dissolve between cards
 
@@ -177,13 +178,13 @@ def narrate(vos, bd, j):
         sys.path.insert(0, HERE); import sam_voice; why = "his voice clip is not in " + sam_voice.DIR
         if sam_voice.available():
             try:
-                for i, v in enumerate(vos): sam_voice.speak(v, path(i))
+                for i, v in enumerate(vos): sam_voice.speak(v, path(i), pace=PACE)
                 USED, why = "AI-cloned voice", ""
             except Exception as ex: why = repr(ex)
         if why:
             print("VOICE FALLBACK: Meta voice used, not Sam's:", why, flush=True)
             from mms_pa import speak
-            for i, v in enumerate(vos): speak(v, path(i))
+            for i, v in enumerate(vos): speak(v, path(i), rate=META_RATE, steady=True)
             USED = "AI voice (Meta MMS)"
     print("VOICE USED:", USED, flush=True)
     return [tighten(path(i)) for i in range(len(vos))]

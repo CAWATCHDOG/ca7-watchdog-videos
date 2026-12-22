@@ -46,13 +46,14 @@ def chunks(text, limit=170):
             cur += p
     return [c for c in out + [cur.strip()] if c.strip(" ।,")]
 
-def speak(text, path, steps=20):
+def speak(text, path, steps=20, pace=None):
+    """pace: the fastest speech allowed, in UTF-8 bytes of text per second. It never goes faster than Sam's own recording."""
     import torch, soundfile as sf
     m, v, vm, ref, rt = load(); out = []; cs = chunks(text); t0 = time.time()
     for i, c in enumerate(cs):
         full = rt + " " + c; bad = {x for x in full if x not in vm}
         if bad: print("WARNING: the voice cannot read:", bad)
-        L = ref.shape[-1] // 256; dur = L + max(60, int(L / len(rt.encode()) * len(c.encode())))
+        L = ref.shape[-1] // 256; spb = max(L / len(rt.encode()), 93.75 / pace if pace else 0); dur = L + max(60, int(spb * len(c.encode())))
         torch.manual_seed(7)
         with torch.inference_mode():
             mel, _ = m.sample(cond=ref, text=[list(full)], duration=dur, steps=steps, cfg_strength=2.0, sway_sampling_coef=-1.0)
