@@ -1,0 +1,70 @@
+{
+ "date": "Tuesday, December 22, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Teen shot in Rancho Cordova",
+   "shot": "shots/rc.png",
+   "shot_label": "FOX40, Dec. 21",
+   "facts": [
+    "Monday, about 8 p.m.",
+    "2400 block of Cordova Lane",
+    "17-year-old in stable condition"
+   ],
+   "box": "KNOW SOMETHING?",
+   "question": "Contact the Sacramento County Sheriff's Office. The report lists no arrest.",
+   "vo": "A seventeen year old was shot Monday night in Rancho Cordova. Sheriff's deputies were called around eight p.m. near the twenty four hundred block of Cordova Lane. The teen was taken to the hospital in stable condition. Deputies say the teen was not answering questions about what happened. The report lists no arrest.",
+   "source": "FOX40 / Sacramento County Sheriff's Office"
+  },
+  {
+   "tag": "GALT",
+   "color": "#3A8FE8",
+   "headline": "CHP officer from Galt killed",
+   "shot": "shots/chp.png",
+   "shot_label": "Lodi News-Sentinel",
+   "facts": [
+    "Early Sunday, Highway 4",
+    "Struck helping a disabled car",
+    "DUI, hit-and-run arrest made"
+   ],
+   "box": "STAY SAFE",
+   "question": "Never drive impaired. If you see a dangerous driver, call 911.",
+   "vo": "A Highway Patrol officer from Galt was killed early Sunday. Officer Karson Wheeler, twenty three, was helping at a disabled car on Highway Four in Pittsburg when a Tesla hit him and left the scene. The Tesla's driver was later arrested on suspicion of D U I, hit and run, and vehicular manslaughter. The crash is still under investigation.",
+   "source": "Lodi News-Sentinel / California Highway Patrol"
+  },
+  {
+   "tag": "ELK GROVE",
+   "color": "#E8833A",
+   "headline": "Necklace robbery at bus stop",
+   "shot": "shots/eg.png",
+   "shot_label": "FOX40, Dec. 21",
+   "facts": [
+    "Thursday, about 12:30 p.m.",
+    "Laguna and Big Horn Blvds",
+    "Necklace returned to owner"
+   ],
+   "box": "STAY SAFE",
+   "question": "Keep jewelry out of sight while you wait. If you are robbed, call 911.",
+   "vo": "In Elk Grove, police say a sixteen year old pulled a gold necklace off a woman waiting for her bus. It happened Thursday around twelve thirty near Laguna and Big Horn Boulevards. Officers found the teen hiding under a bridge near the Laguna Creek Trail. The teen was arrested for robbery, and the woman got her necklace back.",
+   "source": "FOX40 / Elk Grove Police Department"
+  },
+  {
+   "tag": "LODI",
+   "color": "#7B4FD6",
+   "headline": "Car thefts nearly double",
+   "shot": "shots/lodi.png",
+   "shot_label": "Lodi News-Sentinel, Dec. 15",
+   "facts": [
+    "29 cars stolen in November",
+    "Up from 15 in October",
+    "32 burglaries in November"
+   ],
+   "box": "STAY SAFE",
+   "question": "Lock your car and home. Keep gifts and bags out of sight.",
+   "vo": "Lodi police logged twenty nine stolen vehicles in November, up from fifteen in October. Burglaries reached thirty two, up from seventeen in August. Police say increases like this are common around the holidays. Their advice: lock your car and your home, use outdoor lights, and never leave gifts where people can see them.",
+   "source": "Lodi News-Sentinel / Lodi Police Department"
+  }
+ ]
+}
