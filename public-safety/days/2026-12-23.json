@@ -1,0 +1,54 @@
+{
+ "date": "Wed., December 23, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#D9534F",
+   "headline": "DUI arrests before Christmas",
+   "shot": "shots/dui.png",
+   "shot_label": "InEDC, Dec. 21",
+   "facts": [
+    "7 DUI entries in 2 lists",
+    "One on Hwy 50, Shingle Springs",
+    "One case alleges an injury"
+   ],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride before you go out. See a dangerous driver? Call 911.",
+   "vo": "Two El Dorado County arrest lists, for December twentieth and twenty second, show seven entries for suspected D U I. One was a Highway Patrol arrest Saturday night on Highway Fifty in Shingle Springs. Another is a felony case that alleges someone was hurt. If you are celebrating this week, plan a sober ride first.",
+   "source": "InEDC / arrest lists, Dec. 20 and 22"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "Theft and burglary arrests",
+   "shot": "shots/theft.png",
+   "shot_label": "InEDC, Dec. 23",
+   "facts": [
+    "2 grand theft entries, Dec. 20",
+    "1 burglary entry, Dec. 22",
+    "1 robbery entry, Dec. 22"
+   ],
+   "box": "STAY SAFE",
+   "question": "Lock doors and cars. Bring packages inside quickly. Report break-ins; never confront anyone.",
+   "vo": "The same lists show people arrested on suspicion of stealing. On Sunday, two entries were for grand theft. On Tuesday, sheriff's deputies made a felony burglary arrest on Sliger Mine Road, and South Lake Tahoe police made a robbery arrest. These are accusations, not convictions. Lock your doors and cars, and bring packages inside quickly.",
+   "source": "InEDC / arrest lists, Dec. 20 and 22"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#E8833A",
+   "headline": "Felony conviction in Deep Fire",
+   "shot": "shots/fire.png",
+   "shot_label": "InEDC, Dec. 21",
+   "facts": [
+    "March 20, near Pollock Pines",
+    "About two acres burned",
+    "No damage reported"
+   ],
+   "box": "STAY SAFE",
+   "question": "If you see smoke or a wildfire starting, move to safety and call 911.",
+   "vo": "A man has been convicted of a felony for starting the Deep Fire near Pollock Pines. It burned about two acres early on March twentieth, in the Randolph Canyon Road area. No damage was reported. Cal Fire officers investigated, and he was arrested the next day. The report does not give a sentence.",
+   "source": "InEDC / CAL FIRE"
+  }
+ ]
+}
