@@ -1,0 +1,54 @@
+{
+ "date": "Wed., December 23, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Fire destroys Fulton Avenue business",
+   "shot": "shots/a.png",
+   "shot_label": "KCRA 3, Dec. 22",
+   "facts": ["Tuesday, about 1:40 p.m.", "Lithium-ion batteries involved", "No injuries reported"],
+   "box": "STAY SAFE",
+   "question": "Stay out of smoke, and keep clear of roads that crews are using.",
+   "vo": "A fire tore through a lawn equipment business on Fulton Avenue, north of Arden Way, on Tuesday afternoon. The roof collapsed. Lithium ion batteries, gas and oil were inside, which raised fears about toxic smoke. No injuries were reported. The cause was not yet known in the latest report, late Tuesday night.",
+   "source": "KCRA 3 / Sac Metro Fire"
+  },
+  {
+   "tag": "LODI",
+   "color": "#3A8FE8",
+   "headline": "Deadly crash on Interstate 5",
+   "shot": "shots/b.png",
+   "shot_label": "Lodi News-Sentinel, Dec. 21",
+   "facts": ["Sunday, about 4:30 p.m.", "I-5 near Peltier Road", "One driver killed"],
+   "box": "STAY SAFE",
+   "question": "Leave extra space, and watch for traffic slowing ahead.",
+   "vo": "One driver was killed Sunday afternoon on Interstate Five near Peltier Road, close to Lodi. The Highway Patrol says traffic was slowing when a big rig ran into the back of a car, pushing it under another big rig. The car's driver died at the scene. The report mentions no arrests.",
+   "source": "Lodi News-Sentinel / CHP"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#E8833A",
+   "headline": "Man dies in I-80 crash",
+   "shot": "shots/c.png",
+   "shot_label": "KCRA 3, Dec. 22",
+   "facts": ["Tuesday, North Highlands area", "Vehicle hit a cement pillar", "Alcohol, drugs not suspected"],
+   "box": "STAY SAFE",
+   "question": "Buckle up, slow down, and take a break if you feel tired.",
+   "vo": "A man in his thirties died Tuesday after a crash on Interstate Eighty in the North Highlands area. Highway Patrol records say his vehicle hit a cement pillar that holds up an overcrossing. The Highway Patrol says alcohol or drugs are not believed to be a factor. The early report did not give a cause.",
+   "source": "KCRA 3 / CHP"
+  },
+  {
+   "tag": "ELK GROVE AND GALT",
+   "color": "#7B4FD6",
+   "headline": "DUI checkpoints before the holidays",
+   "shot": "shots/d.png",
+   "shot_label": "City of Elk Grove, Dec. 15",
+   "facts": ["Elk Grove: Friday, Dec. 18", "Galt: Saturday, Dec. 19", "Locations not announced"],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride. If you see an impaired driver, call 911.",
+   "vo": "Police in Elk Grove and Galt both announced D U I checkpoints for last weekend. Elk Grove's was set for Friday night, and Galt's for Saturday night, both running into the early morning. Neither city gave the location. With the holidays here, plan a sober ride. If you see an impaired driver, call nine one one.",
+   "source": "City of Elk Grove / Lodi News-Sentinel"
+  }
+ ]
+}
