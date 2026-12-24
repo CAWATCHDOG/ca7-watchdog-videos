@@ -1,0 +1,54 @@
+{
+ "date": "Thursday, December 24, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Deadly shooting in Rancho Cordova",
+   "shot": "shots/rc.png",
+   "shot_label": "ABC10, Dec. 24",
+   "facts": ["Late Wednesday night", "9900 block of Horn Road", "No suspect information yet"],
+   "box": "KNOW SOMETHING?",
+   "question": "Contact the Sacramento County Sheriff's Office. Even a small detail may help.",
+   "vo": "A man died after a shooting in Rancho Cordova late Wednesday night. Sheriff's deputies were called to the ninety nine hundred block of Horn Road. He was taken to a hospital, where he was pronounced dead. Homicide detectives were still at the scene Thursday morning. The sheriff's office has no suspect information yet.",
+   "source": "ABC10 / Sacramento County Sheriff's Office"
+  },
+  {
+   "tag": "ELK GROVE",
+   "color": "#E8833A",
+   "headline": "Three killed in Elk Grove crash",
+   "shot": "shots/eg.png",
+   "shot_label": "KCRA 3, Dec. 22",
+   "facts": ["Tuesday, about 7:48 p.m.", "Big Horn Blvd & Frye Creek Dr", "Police: one car was speeding"],
+   "box": "STAY SAFE",
+   "question": "Slow down, especially at night. Give yourself time to stop.",
+   "vo": "Two women and a child were killed Tuesday night in a two car crash in Elk Grove. It happened at Big Horn Boulevard and Frye Creek Drive. Police say the other car was speeding. The two people in it went to the hospital. No arrests were reported, and prosecutors will be sent the findings.",
+   "source": "KCRA 3, ABC10 / Elk Grove Police"
+  },
+  {
+   "tag": "LODI",
+   "color": "#7B4FD6",
+   "headline": "Arrest in Lodi business burglaries",
+   "shot": "shots/lodi.png",
+   "shot_label": "Lodi News-Sentinel, Dec. 23",
+   "facts": ["Windows smashed at businesses", "Five break-ins, Dec. 18 to 20", "One man arrested Tuesday"],
+   "box": "KNOW SOMETHING?",
+   "question": "Lodi Area Crime Stoppers takes anonymous tips: 209-369-2746.",
+   "vo": "Lodi police arrested a man Tuesday on suspicion of burglary, after a string of break-ins at local businesses. Windows were smashed, and five of the burglaries happened between December eighteenth and twentieth. Officers first held him on an unrelated warrant. Detectives then linked him to several of the cases. The investigation is still open.",
+   "source": "Lodi News-Sentinel / Lodi Police Department"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "20 arrested in retail theft sweep",
+   "shot": "shots/retail.png",
+   "shot_label": "FOX40, Dec. 23",
+   "facts": ["Five on felony charges", "Three on warrants", "20 trespass notices issued"],
+   "box": "STAY SAFE",
+   "question": "If you see a theft, don't step in. Get to safety and report it.",
+   "vo": "Sacramento County sheriff's deputies arrested twenty people in a holiday retail theft operation. Five were arrested on felony charges, and three on warrants. Deputies also gave out twenty trespassing notices and seized drugs. The sheriff's office says local stores reported less theft during the operation. The report did not say which stores were involved.",
+   "source": "FOX40 / Sacramento County Sheriff's Office"
+  }
+ ]
+}
