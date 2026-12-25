@@ -33,9 +33,10 @@ def prepare(texts, wavs):
     if rc: print("VOICE FALLBACK: the voice model failed, stock voice used"); return False
     print("VOICE USED: Sam's AI-cloned voice"); return True
 
-SAY = {"Nguyen": "Winn", "TREES": "Trees"}   # how the voice should say hard names; add more here
+# Hard names: spellings to try, and the sounds (IPA) that must be heard. Checked against Sam's own recording ("Lodi" = loh-DYE).
+SAY = {"TREES": ["Trees"], "Lodi": ["Low dye"], "Nguyen": ["Noo-win", "Wynn", "Nwin", "Oo-win", "Win"]}
+SOUND = {"Lodi": r"l o[ʊː]? ?[dɾ] a ?ɪ", "Nguyen": r"(?<!v )\bw [ɪᵻiɛ]ː? n"}
 def sentences(t, limit=190):
-    for a, b in SAY.items(): t = re.sub(rf"\b{a}\b", b, t)
     out = []
     for s in re.findall(r"[^.?!]+[.?!]*", t):
         s = s.strip()
@@ -43,6 +44,25 @@ def sentences(t, limit=190):
         if out and len(out[-1]) < 45 and len(out[-1]) + len(s) < limit: out[-1] += " " + s
         else: out.append(s)
     return out
+
+def spell(s, k):
+    for a, b in SAY.items(): s = re.sub(rf"\b{a}\b", b[k % len(b)], s)
+    return s
+
+_p = None
+def sounds(a16):
+    """What was really said, as IPA sounds."""
+    global _p
+    import torch
+    if _p is None:
+        from transformers import Wav2Vec2ForCTC, Wav2Vec2FeatureExtractor
+        from huggingface_hub import hf_hub_download
+        N = "facebook/wav2vec2-lv-60-espeak-cv-ft"
+        _p = (Wav2Vec2FeatureExtractor.from_pretrained(N), Wav2Vec2ForCTC.from_pretrained(N).eval(),
+              {v: k for k, v in json.load(open(hf_hub_download(N, "vocab.json"))).items()})
+    fe, m, voc = _p
+    with torch.inference_mode(): ids = m(fe(a16, sampling_rate=16000, return_tensors="pt").input_values).logits[0].argmax(-1).tolist()
+    return " ".join(voc[i] for k, i in enumerate(ids) if (k == 0 or i != ids[k - 1]) and voc[i][0] not in "<|")
 
 def worker(job):
     import numpy as np, soundfile as sf, torch, librosa
@@ -53,7 +73,7 @@ def worker(job):
     for text, wav in zip(texts, wavs):
         parts = []
         for s in sentences(text):
-            p = f"{CACHE}/{hashlib.sha1((sig + s).encode()).hexdigest()}.wav"
+            p = f"{CACHE}/{hashlib.sha1((sig + s + str([SAY[k] for k in SAY if k in s])).encode()).hexdigest()}.wav"
             if not os.path.exists(p):
                 if time.time() - t0 > limit:
                     print(f"NOT FINISHED: {n} of {total} sentences spoken. Run the same command again.", flush=True); sys.exit(3)
@@ -64,16 +84,21 @@ def worker(job):
                     m = ChatterboxTTS.from_pretrained("cpu"); w = WhisperModel("base.en", compute_type="int8")
                     m.prepare_conditionals(REF, exaggeration=0.5)
                 best = None
-                for seed in (7, 11, 23):
-                    torch.manual_seed(seed); a = m.generate(s, exaggeration=0.5, cfg_weight=0.4)[0].numpy()
+                names = [k for k in SOUND if re.search(rf"\b{k}\b", s)]
+                for k, seed in enumerate((7, 11, 23) if not names else (7, 11, 23, 5, 31, 42, 3, 17, 29, 61)):
+                    torch.manual_seed(seed); a = m.generate(spell(s, k), exaggeration=0.5, cfg_weight=0.4)[0].numpy()
                     a, _ = librosa.effects.trim(a, top_db=38)
                     heard = " ".join(x.text for x in w.transcribe(librosa.resample(a, orig_sr=m.sr, target_sr=16000))[0])
                     # compare without number words, which are written back as digits
                     num = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion point first second third fourth fifth seventh a b s".split())
                     x, y = ([k for k in norm(z) if k not in num] for z in (s, heard))
                     r = difflib.SequenceMatcher(None, " ".join(x), " ".join(y)).ratio()
+                    if names:
+                        h = sounds(librosa.resample(a, orig_sr=m.sr, target_sr=16000)); good = sum(bool(re.search(SOUND[z], h)) for z in names)
+                        r = min(1.0, r + 0.08) if good == len(names) else r - 0.5   # the name must sound right first
+                        print("  name check", names, "ok" if good == len(names) else "retry", "|", h, flush=True)
                     if best is None or r > best[0]: best = (r, a, heard)
-                    if r > 0.97: break
+                    if r > 0.93: break
                 if best[0] < 0.8: print(f"WARNING: check this sentence ({best[0]:.2f}): {s!r} was heard as {best[2]!r}", flush=True)
                 sf.write(p + ".tmp.wav", best[1], m.sr); os.replace(p + ".tmp.wav", p)
             a, sr = sf.read(p); parts += [a / max(1e-6, np.abs(a).max()) * 0.9, np.zeros(int(sr * 0.22))]; n += 1
