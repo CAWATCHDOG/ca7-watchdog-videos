@@ -30,6 +30,13 @@ def get_ref():
     else: subprocess.run(["git", "clone", "-q", "--depth=1", "https://github.com/CAWATCHDOG/sam-voice", d], **q)
     return os.path.exists(REF)
 
+def stop_once(kind, msg):
+    """First time: stop so the problem can be fixed. Second time: carry on, so a day's video is never lost."""
+    os.makedirs(CACHE, exist_ok=True); mark = f"{CACHE}/stopped_{kind}_{time.strftime('%Y%m%d')}"
+    if os.path.exists(mark): return
+    open(mark, "w").close(); print("STOPPED, NOT FINISHED: " + msg, flush=True); sys.exit(3)
+
+SEC_PER_WORD = 0.317   # measured on the Rep Report of Dec 25, 2026
 def prepare(texts, wavs):
     """Speak every text into its wav. Returns True if Sam's voice was used, False for the stock voice."""
     if not wanted(): return False
@@ -37,7 +44,11 @@ def prepare(texts, wavs):
     print("Sam's voice: allow 10 minutes per run (timeout 600000 ms). If it stops or says NOT FINISHED, run the SAME command again; finished sentences are kept.", flush=True)
     try: ok = get_ref()
     except Exception: ok = False
+    if not ok: stop_once("voice", "Sam's private voice sample is missing, and Sam wants his own voice and face in this video. Fix: add_repo(owner CAWATCHDOG, repo sam-voice, access read), "
+        "clone it to /home/claude/sam-voice (private: never copy or publish its files), then run the SAME command again. Only if that is impossible, run it again anyway: the stock voice is used; tell Sam.")
     if not ok: print("VOICE FALLBACK: ref_en.wav not found (add the repo CAWATCHDOG/sam-voice, read access), stock voice used"); return False
+    secs = sum(len(t.split()) for t in texts) * SEC_PER_WORD + 0.45 * len(texts)
+    if secs > 87: stop_once("length", f"the text would run about {secs:.0f} s and the limit is 88 s. Fix: shorten the vo texts to about {int((85 - 0.45 * len(texts)) / SEC_PER_WORD)} words in all (outro included), then run the SAME command again.")
     try: setup()
     except Exception as e: print("VOICE FALLBACK: install failed,", e); return False
     os.makedirs(CACHE, exist_ok=True); job = CACHE + "/job.json"
