@@ -1,0 +1,54 @@
+{
+ "date": "Friday, December 25, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "STATEWIDE",
+   "color": "#D9534F",
+   "headline": "Extra CHP patrols through Sunday",
+   "shot": "shots/chp.png",
+   "shot_label": "KCRA 3, Dec. 24",
+   "facts": ["Now to Sunday, 11:59 p.m.", "Targets: speeding and DUI", "Last year: 8 crash deaths"],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride before you go out. If you see a dangerous driver, call 911.",
+   "vo": "Watch for impaired drivers this Christmas weekend. The Highway Patrol has extra officers on California roads until just before midnight Sunday, looking for speeding and impaired driving. During last year's shorter Christmas period, the Highway Patrol says eight people died in crashes, and officers arrested nearly three hundred impaired drivers.",
+   "source": "KCRA 3 / California Highway Patrol"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#E8833A",
+   "headline": "Seven petty thefts in Placerville",
+   "shot": "shots/pv.png",
+   "shot_label": "Mountain Democrat, Dec. 23",
+   "facts": ["Police log, Dec. 13 to 19", "4 of 7 were at businesses", "Also 1 identity theft report"],
+   "box": "STAY SAFE",
+   "question": "Keep your bag closed and with you while shopping. Lock your car, even for a minute.",
+   "vo": "In Placerville, the police log lists seven petty thefts in one week, from December thirteenth to the nineteenth. Four were at businesses, on Main Street, Broadway and Placerville Drive. The log also shows one identity theft report. It gives no details of what was taken. Keep your bags close, and lock your car.",
+   "source": "Mountain Democrat / Placerville Police"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "Bomb threat empties movie theater",
+   "shot": "shots/bomb.png",
+   "shot_label": "ABC10, Dec. 24",
+   "facts": ["Christmas Eve, about 5 p.m.", "Ethan Way, Arden-Arcade", "Nothing suspicious found"],
+   "box": "STAY SAFE",
+   "question": "If you are told to evacuate, leave calmly and right away. Report threats to 911.",
+   "vo": "A bomb threat emptied a movie theater in Arden Arcade on Christmas Eve. The sheriff's office says the threat was reported around five p.m. at the theater on Ethan Way. Deputies and explosive detection dogs searched the building and found nothing suspicious. The reports do not say who made the threat, or mention any arrest.",
+   "source": "ABC10, KCRA 3 / Sheriff's Office"
+  },
+  {
+   "tag": "SACRAMENTO",
+   "color": "#7B4FD6",
+   "headline": "U-turn on ramp, rider critical",
+   "shot": "shots/hwy50.png",
+   "shot_label": "KCRA 3, Dec. 23",
+   "facts": ["Wednesday, about 6:25 a.m.", "Highway 50 at 16th Street", "Motorcyclist badly hurt"],
+   "box": "STAY SAFE",
+   "question": "Wrong exit? Keep going and turn around safely later. Never back up on a ramp.",
+   "vo": "A motorcyclist was critically hurt Wednesday morning on Highway Fifty in Sacramento. The Highway Patrol says a pickup driver took the wrong exit at Sixteenth Street, backed up, and started a U turn on the ramp. The rider could not stop in time. If you take the wrong exit, keep going, and turn around safely later.",
+   "source": "KCRA 3 / California Highway Patrol"
+  }
+ ]
+}
