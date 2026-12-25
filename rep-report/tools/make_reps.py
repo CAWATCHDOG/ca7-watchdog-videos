@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rep Report: weekly vertical short on the area's House, State Senate and Assembly members (made from make_watchdog.py).
 Usage: python3 make_reps.py reps.json out.mp4 [--stills]"""
-import json, os, subprocess, sys
+import json, os, subprocess, sys, time
+T0 = time.time()
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H, FPS = 1080, 1920, 30
@@ -126,7 +127,7 @@ def outro(data):
     d.text((80, 1520), "Summaries of public records and official releases.", font=font("Medium", 36), fill=MUTED)
     d.text((80, 1570), "Read the full sources before you act.", font=font("Medium", 36), fill=MUTED)
     sticker_top(im, d)
-    d.text((80, 1780), "AI-generated voice. AI-assisted presentation.", font=font("Medium", 30), fill=MUTED)
+    d.text((80, 1780), "AI-generated voice and video of the presenter.", font=font("Medium", 30), fill=MUTED)
     return im
 
 _k = None
@@ -233,11 +234,20 @@ def main():
     sys.path.insert(0, "/home/claude/ca7-watchdog-videos/tools")
     try: import sam_english; sam = sam_english.prepare([vo for _, vo in scenes], [f"{work}/s{k}.wav" for k in range(len(scenes))])
     except ImportError: sam = False
-    parts = []
+    if sam and time.time() - T0 > 300:   # leave enough time for the pictures within one 10-minute command
+        print("NOT FINISHED: the voice is done, the pictures are not. Run the same command again."); sys.exit(3)
+    parts, durs = [], []
     for k, (im, vo) in enumerate(scenes):
+        im.save(f"{work}/s{k}.png"); durs.append(round((wav_len(f"{work}/s{k}.wav") if sam else speak(vo, f"{work}/s{k}.wav")) + 0.45, 2))
+    live = None   # new look: Sam's HeyGen face in the corner + captions (tools/live_anchor.py)
+    if sam:
+        try: import live_anchor; live = live_anchor.prepare([(vo, f"{work}/s{k}.wav", durs[k], 0.15) for k, (_, vo) in enumerate(scenes)], work)
+        except ImportError: pass
+    for k, dur in enumerate(durs):
         png, wav, mp4 = f"{work}/s{k}.png", f"{work}/s{k}.wav", f"{work}/s{k}.mp4"
-        im.save(png); dur = round((wav_len(wav) if sam else speak(vo, wav)) + 0.45, 2)
-        encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1)); parts.append(mp4)
+        if live: live_anchor.encode(sys.modules[__name__], png, wav, mp4, dur, live[k], captions=(k < len(scenes) - 1))
+        else: encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1))
+        parts.append(mp4)
     with open(f"{work}/list.txt", "w") as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
     raw = f"{work}/joined.mp4"

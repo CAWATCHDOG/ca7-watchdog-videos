@@ -117,7 +117,7 @@ def worker(job):
                 sf.write(p + ".tmp.wav", best[1], m.sr); os.replace(p + ".tmp.wav", p)
             a, sr = sf.read(p); parts += [a / max(1e-6, np.abs(a).max()) * 0.9, np.zeros(int(sr * 0.22))]; n += 1
         a = np.concatenate(parts[:-1]); sf.write(wav + ".raw.wav", a, sr)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav + ".raw.wav", "-af", f"atempo={os.environ.get('SAM_TEMPO', '1.06')}", wav], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav + ".raw.wav", "-af", f"atempo={os.environ.get('SAM_TEMPO', '1.12')}", wav], check=True)
         os.remove(wav + ".raw.wav")
 
 if __name__ == "__main__": worker(sys.argv[1])
