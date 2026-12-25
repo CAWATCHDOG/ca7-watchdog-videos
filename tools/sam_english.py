@@ -73,7 +73,7 @@ def worker(job):
                     x, y = ([k for k in norm(z) if k not in num] for z in (s, heard))
                     r = difflib.SequenceMatcher(None, " ".join(x), " ".join(y)).ratio()
                     if best is None or r > best[0]: best = (r, a, heard)
-                    if r > 0.9: break
+                    if r > 0.97: break
                 if best[0] < 0.8: print(f"WARNING: check this sentence ({best[0]:.2f}): {s!r} was heard as {best[2]!r}", flush=True)
                 sf.write(p + ".tmp.wav", best[1], m.sr); os.replace(p + ".tmp.wav", p)
             a, sr = sf.read(p); parts += [a / max(1e-6, np.abs(a).max()) * 0.9, np.zeros(int(sr * 0.22))]; n += 1
