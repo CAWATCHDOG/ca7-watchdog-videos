@@ -1,41 +1,25 @@
 {
- "date": "Dec 25, 2026",
- "outro_vo": "That's the Elk Grove Rep Report. They work for you, so stay in the loop. See you next week.",
+ "date": "December 2026 recap",
+ "outro_vo": "That's the Rep Report. They work for you, so stay in the loop. See you next week.",
  "stories": [
   {
-   "tag": "U.S. HOUSE \u00b7 DORIS MATSUI",
+   "tag": "U.S. HOUSE · DORIS MATSUI",
    "color": "#2FA866",
    "headline": "Matsui's tree bill becomes law",
    "shot": "shots/trees.png",
    "shot_label": "Rep. Matsui, Dec. 23",
    "facts": [
-    "Signed as part of Farm Bill",
+    "Part of Farm Bill, Dec. 23",
     "$50 million through 2030",
-    "Goal: 300,000 trees a year"
+    "She voted yes on Farm Bill"
    ],
    "box": "WHY IT MATTERS",
    "question": "Hot areas with few trees and lower-income communities get priority for the grants.",
-   "vo": "What did Elk Grove's representatives do this month? In Congress, Doris Matsui's TREES Act became law on December twenty third, as part of the Farm Bill. It provides fifty million dollars in grants to plant trees in neighborhoods. Hot areas with few trees, and lower income communities, get priority.",
-   "source": "Office of Rep. Doris Matsui"
+   "vo": "What did your representatives do this month? In Congress, Doris Matsui's TREES Act became law on December twenty third, as part of the Farm Bill. It provides fifty million dollars to plant neighborhood trees. She voted yes on the Farm Bill, and no on the yearly defense bill, which failed.",
+   "source": "Office of Rep. Matsui / House votes"
   },
   {
-   "tag": "U.S. HOUSE \u00b7 DORIS MATSUI",
-   "color": "#3A8FE8",
-   "headline": "How Matsui voted this month",
-   "shot": "shots/votes.png",
-   "shot_label": "House Clerk, Dec. 16",
-   "facts": [
-    "YES: Farm Bill, Dec. 11",
-    "NO: defense bill, Dec. 16",
-    "YES: veto override, Dec. 17"
-   ],
-   "box": "WHAT HAPPENED",
-   "question": "The Farm Bill and the override passed the House. The defense bill failed, 205 to 216.",
-   "vo": "Matsui's big votes: yes on the Farm Bill, which passed. No on the yearly defense policy bill, which failed, two hundred five to two hundred sixteen. And yes to override the president's veto of a second Epstein files bill. That passed the House, four hundred fifteen to five.",
-   "source": "U.S. House Clerk / watch.vote"
-  },
-  {
-   "tag": "ASSEMBLY \u00b7 STEPHANIE NGUYEN",
+   "tag": "ASSEMBLY · STEPHANIE NGUYEN",
    "color": "#E8833A",
    "headline": "Nguyen introduces two crime bills",
    "shot": "shots/nguyen.png",
@@ -47,24 +31,56 @@
    ],
    "box": "WHAT'S NEXT",
    "question": "Both bills must still pass the Legislature, and they could change along the way.",
-   "vo": "In the State Assembly, Stephanie Nguyen of Elk Grove introduced two bills. A B two thirty two would widen the evidence prosecutors can use to prove a hate crime. A B two thirty three would lower the standard for moving eligible juveniles to adult court. Neither one is law yet.",
-   "source": "ABC10 / CalMatters Digital Democracy"
+   "vo": "Assemblymember Stephanie Nguyen of Elk Grove introduced two bills. A B two thirty two would widen the evidence prosecutors can use to prove a hate crime. A B two thirty three would lower the standard for moving eligible juveniles to adult court. Neither is law yet.",
+   "source": "ABC10 / Digital Democracy"
   },
   {
-   "tag": "STATE SENATE \u00b7 ANGELIQUE ASHBY",
-   "color": "#7B4FD6",
-   "headline": "Ashby sworn in, files SB 34",
-   "shot": "shots/ashby.png",
-   "shot_label": "Sen. Ashby, Dec. 7",
+   "tag": "STATE SENATE · DUARTE",
+   "color": "#3A8FE8",
+   "headline": "New El Dorado senator files bill",
+   "shot": "shots/duarte.png",
+   "shot_label": "Mountain Democrat, Dec. 8",
    "facts": [
-    "Second term began Dec. 7",
-    "Serves as Majority Leader",
-    "SB 34: crime restitution"
+    "Sworn in December 7",
+    "SB 20: sex offender registry",
+    "Status: introduced, not law"
+   ],
+   "box": "WHAT IT WOULD DO",
+   "question": "SB 20 would end the option to petition to leave the registry, her office says.",
+   "vo": "El Dorado County has a new state senator. Alexandra Duarte took office December seventh and introduced S B twenty. Her office says it would keep people on the sex offender registry for life. Today, many can ask to be removed after ten or twenty years.",
+   "source": "Mountain Democrat (news release)"
+  },
+  {
+   "tag": "STATE SENATE · McNERNEY",
+   "color": "#7B4FD6",
+   "headline": "McNerney announces two AI bills",
+   "shot": "shots/mcn.png",
+   "shot_label": "Sen. McNerney, Dec. 7",
+   "facts": [
+    "SB 11: pause self-improving AI",
+    "SB 13: human oversight of AI",
+    "Status: announced, not law"
    ],
    "box": "WHAT'S NEXT",
-   "question": "SB 34 can be acted on starting around January 7. Its details are still limited.",
-   "vo": "In the State Senate, Majority Leader Angelique Ashby took the oath for her second term on December seventh. That same day she introduced S B thirty four, on crime restitution. The listing does not say what it would change. The Senate can act on it starting around January seventh.",
-   "source": "Office of Sen. Ashby / LegiScan"
+   "question": "Both bills still have to go through the Legislature.",
+   "vo": "For San Joaquin County, including Lodi, Senator Jerry McNerney announced two bills on artificial intelligence. S B eleven would pause A I that improves itself until safeguards are in place. S B thirteen would require human oversight of A I development.",
+   "source": "Office of Sen. McNerney"
+  },
+  {
+   "tag": "STATE SENATE · ASHBY, NIELLO",
+   "color": "#D9534F",
+   "headline": "Both Senate leaders sworn in",
+   "shot": "shots/sen.png",
+   "shot_label": "Sen. Niello, Dec. 7",
+   "facts": [
+    "Ashby: Majority Leader",
+    "Niello: Republican Leader",
+    "New terms began Dec. 7"
+   ],
+   "box": "WHAT'S NEXT",
+   "question": "Ashby's SB 34, on crime restitution, can be acted on starting around January 7.",
+   "vo": "Two area senators who lead their caucuses started new terms December seventh. Angelique Ashby is Majority Leader, and she introduced S B thirty four, on crime restitution. Roger Niello is Republican Leader. He says senators will outline their budget priorities in the coming weeks.",
+   "source": "Offices of Sens. Ashby and Niello"
   }
  ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Elk Grove Rep Report: weekly vertical short on Elk Grove's House, Senate and Assembly members (made from make_watchdog.py).
+"""Rep Report: weekly vertical short on the area's House, State Senate and Assembly members (made from make_watchdog.py).
 Usage: python3 make_reps.py reps.json out.mp4 [--stills]"""
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -23,14 +23,15 @@ def wrap(d, text, fnt, maxw):
     if cur: lines.append(cur)
     return lines
 
-AREA_LABEL = "ELK GROVE REP REPORT · HOUSE · SENATE · ASSEMBLY"
+AREA_LINES = ("SOUTH SAC · ELK GROVE · GALT · WILTON · LODI", "PLACERVILLE · SHINGLE SPRINGS · EL DORADO HILLS")
 BAR = (32, 122, 92)
 def header(d, date, idx=None, n=None):
     d.rectangle([0, 0, W, 64], fill=BAR)
-    lf = font("Bold", 30)
-    d.text(((W - d.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
+    lf = font("Bold", 25)
+    for k, ln in enumerate(AREA_LINES):
+        d.text(((W - d.textlength(ln, font=lf)) / 2, 2 + k * 29), ln, font=lf, fill=(255, 255, 255))
     d.text((80, 100), "REP REPORT", font=font("Black", 54), fill=INK)
-    d.text((80, 168), "Elk Grove  ·  " + date, font=font("Medium", 32), fill=MUTED)
+    d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
     if idx is not None:
         bw = (d.textlength("REP REPORT", font=font("Black", 54)) - (n - 1) * 14) / n
         for i in range(n):
