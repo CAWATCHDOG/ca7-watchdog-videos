@@ -20,21 +20,35 @@ def setup():
         subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", VENV], check=True)
         subprocess.run([PY, "-m", "pip", "install", "-q", "chatterbox-tts", "faster-whisper"], check=True)
 
+def get_ref():
+    """Fetch the newest private voice sample if this machine doesn't have it yet."""
+    if os.path.exists(REF): return True
+    d = os.path.dirname(REF); q = dict(capture_output=True, timeout=120)
+    if os.path.isdir(d + "/.git"):
+        subprocess.run(["git", "-C", d, "fetch", "-q", "--depth=1", "origin", "main"], **q)
+        subprocess.run(["git", "-C", d, "checkout", "-q", "FETCH_HEAD", "--", "ref_en.wav"], **q)
+    else: subprocess.run(["git", "clone", "-q", "--depth=1", "https://github.com/CAWATCHDOG/sam-voice", d], **q)
+    return os.path.exists(REF)
+
 def prepare(texts, wavs):
     """Speak every text into its wav. Returns True if Sam's voice was used, False for the stock voice."""
     if not wanted(): return False
-    if not os.path.exists(REF): print("VOICE FALLBACK: ref_en.wav not found, stock voice used"); return False
+    t0 = time.time()
+    print("Sam's voice: allow 10 minutes per run (timeout 600000 ms). If it stops or says NOT FINISHED, run the SAME command again; finished sentences are kept.", flush=True)
+    try: ok = get_ref()
+    except Exception: ok = False
+    if not ok: print("VOICE FALLBACK: ref_en.wav not found (add the repo CAWATCHDOG/sam-voice, read access), stock voice used"); return False
     try: setup()
     except Exception as e: print("VOICE FALLBACK: install failed,", e); return False
     os.makedirs(CACHE, exist_ok=True); job = CACHE + "/job.json"
     json.dump([texts, wavs], open(job, "w"))
-    rc = subprocess.run([PY, os.path.abspath(__file__), job], env={**os.environ, "HF_HUB_DISABLE_XET": "1"}).returncode
+    rc = subprocess.run([PY, os.path.abspath(__file__), job], env={**os.environ, "HF_HUB_DISABLE_XET": "1", "PYTHONDONTWRITEBYTECODE": "1", "TQDM_DISABLE": "1", "SAM_T0": str(t0)}).returncode
     if rc == 3: sys.exit(3)
     if rc: print("VOICE FALLBACK: the voice model failed, stock voice used"); return False
     print("VOICE USED: Sam's AI-cloned voice"); return True
 
 # Hard names: spellings to try, and the sounds (IPA) that must be heard. Checked against Sam's own recording ("Lodi" = loh-DYE).
-SAY = {"TREES": ["Trees"], "Lodi": ["Low dye"], "Nguyen": ["Noo-win", "Wynn", "Nwin", "Oo-win", "Win"]}
+SAY = {"TREES": ["Trees"], "Lodi": ["Low dye"], "Nguyen": ["Wynn", "Noo-win", "Nwin", "Oo-win", "Win"]}
 SOUND = {"Lodi": r"l o[ʊː]? ?[dɾ] a ?ɪ", "Nguyen": r"(?<!v )\bw [ɪᵻiɛ]ː? n"}
 def sentences(t, limit=190):
     out = []
@@ -66,7 +80,7 @@ def sounds(a16):
 
 def worker(job):
     import numpy as np, soundfile as sf, torch, librosa
-    texts, wavs = json.load(open(job)); t0 = time.time(); limit = float(os.environ.get("MAX_MINUTES", "7")) * 60
+    texts, wavs = json.load(open(job)); t0 = float(os.environ.get("SAM_T0", time.time())); limit = float(os.environ.get("MAX_MINUTES", "7")) * 60
     m = w = None; total = sum(len(sentences(t)) for t in texts); n = 0
     sig = hashlib.sha1(open(REF, "rb").read()).hexdigest()
     norm = lambda s: re.sub(r"[^a-z ]", "", s.lower().replace("-", " ")).split()
@@ -85,7 +99,7 @@ def worker(job):
                     m.prepare_conditionals(REF, exaggeration=0.5)
                 best = None
                 names = [k for k in SOUND if re.search(rf"\b{k}\b", s)]
-                for k, seed in enumerate((7, 11, 23) if not names else (7, 11, 23, 5, 31, 42, 3, 17, 29, 61)):
+                for k, seed in enumerate((7, 11, 23) if not names else (3, 7, 11, 23, 5, 31, 42, 17, 29, 61)):
                     torch.manual_seed(seed); a = m.generate(spell(s, k), exaggeration=0.5, cfg_weight=0.4)[0].numpy()
                     a, _ = librosa.effects.trim(a, top_db=38)
                     heard = " ".join(x.text for x in w.transcribe(librosa.resample(a, orig_sr=m.sr, target_sr=16000))[0])
