@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""English narration in Sam's own cloned voice, for his Watchdog channel videos only (he recorded his permission, Dec 25, 2026).
+Model: Chatterbox (Resemble AI, MIT license). The voice clip is PRIVATE: ref_en.wav in CAWATCHDOG/sam-voice, never copied here.
+On/off switch: tools/voice.json {"voice": "sam"} or {"voice": "stock"}.
+About 6 s of computing per second of speech on 2 CPUs. Finished sentences are cached, so if it stops with
+"NOT FINISHED" (exit code 3), run the same render command again until it finishes."""
+import difflib, hashlib, json, os, re, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+REF = os.path.join(os.environ.get("SAM_VOICE_DIR", "/home/claude/sam-voice"), "ref_en.wav")
+VENV, CACHE = "/home/claude/vc/v", "/home/claude/tts/sam_cache"
+PY = VENV + "/bin/python"
+
+def wanted():
+    try: return json.load(open(os.path.join(HERE, "voice.json")))["voice"] == "sam"
+    except Exception: return False
+
+def setup():
+    if subprocess.run([PY, "-c", "import chatterbox, faster_whisper"], capture_output=True).returncode if os.path.exists(PY) else True:
+        print("Installing the voice model (a few minutes, once)...", flush=True)
+        subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", VENV], check=True)
+        subprocess.run([PY, "-m", "pip", "install", "-q", "chatterbox-tts", "faster-whisper"], check=True)
+
+def prepare(texts, wavs):
+    """Speak every text into its wav. Returns True if Sam's voice was used, False for the stock voice."""
+    if not wanted(): return False
+    if not os.path.exists(REF): print("VOICE FALLBACK: ref_en.wav not found, stock voice used"); return False
+    try: setup()
+    except Exception as e: print("VOICE FALLBACK: install failed,", e); return False
+    os.makedirs(CACHE, exist_ok=True); job = CACHE + "/job.json"
+    json.dump([texts, wavs], open(job, "w"))
+    rc = subprocess.run([PY, os.path.abspath(__file__), job], env={**os.environ, "HF_HUB_DISABLE_XET": "1"}).returncode
+    if rc == 3: sys.exit(3)
+    if rc: print("VOICE FALLBACK: the voice model failed, stock voice used"); return False
+    print("VOICE USED: Sam's AI-cloned voice"); return True
+
+SAY = {"Nguyen": "Winn", "TREES": "Trees"}   # how the voice should say hard names; add more here
+def sentences(t, limit=190):
+    for a, b in SAY.items(): t = re.sub(rf"\b{a}\b", b, t)
+    out = []
+    for s in re.findall(r"[^.?!]+[.?!]*", t):
+        s = s.strip()
+        if not re.search(r"\w", s): continue
+        if out and len(out[-1]) < 45 and len(out[-1]) + len(s) < limit: out[-1] += " " + s
+        else: out.append(s)
+    return out
+
+def worker(job):
+    import numpy as np, soundfile as sf, torch, librosa
+    texts, wavs = json.load(open(job)); t0 = time.time(); limit = float(os.environ.get("MAX_MINUTES", "7")) * 60
+    m = w = None; total = sum(len(sentences(t)) for t in texts); n = 0
+    sig = hashlib.sha1(open(REF, "rb").read()).hexdigest()
+    norm = lambda s: re.sub(r"[^a-z ]", "", s.lower().replace("-", " ")).split()
+    for text, wav in zip(texts, wavs):
+        parts = []
+        for s in sentences(text):
+            p = f"{CACHE}/{hashlib.sha1((sig + s).encode()).hexdigest()}.wav"
+            if not os.path.exists(p):
+                if time.time() - t0 > limit:
+                    print(f"NOT FINISHED: {n} of {total} sentences spoken. Run the same command again.", flush=True); sys.exit(3)
+                if m is None:
+                    torch.set_num_threads(os.cpu_count())
+                    from chatterbox.tts import ChatterboxTTS
+                    from faster_whisper import WhisperModel
+                    m = ChatterboxTTS.from_pretrained("cpu"); w = WhisperModel("base.en", compute_type="int8")
+                    m.prepare_conditionals(REF, exaggeration=0.5)
+                best = None
+                for seed in (7, 11, 23):
+                    torch.manual_seed(seed); a = m.generate(s, exaggeration=0.5, cfg_weight=0.4)[0].numpy()
+                    a, _ = librosa.effects.trim(a, top_db=38)
+                    heard = " ".join(x.text for x in w.transcribe(librosa.resample(a, orig_sr=m.sr, target_sr=16000))[0])
+                    # compare without number words, which are written back as digits
+                    num = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million billion point first second third fourth fifth seventh a b s".split())
+                    x, y = ([k for k in norm(z) if k not in num] for z in (s, heard))
+                    r = difflib.SequenceMatcher(None, " ".join(x), " ".join(y)).ratio()
+                    if best is None or r > best[0]: best = (r, a, heard)
+                    if r > 0.9: break
+                if best[0] < 0.8: print(f"WARNING: check this sentence ({best[0]:.2f}): {s!r} was heard as {best[2]!r}", flush=True)
+                sf.write(p + ".tmp.wav", best[1], m.sr); os.replace(p + ".tmp.wav", p)
+            a, sr = sf.read(p); parts += [a / max(1e-6, np.abs(a).max()) * 0.9, np.zeros(int(sr * 0.22))]; n += 1
+        a = np.concatenate(parts[:-1]); sf.write(wav + ".raw.wav", a, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav + ".raw.wav", "-af", f"atempo={os.environ.get('SAM_TEMPO', '1.06')}", wav], check=True)
+        os.remove(wav + ".raw.wav")
+
+if __name__ == "__main__": worker(sys.argv[1])

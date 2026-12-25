@@ -219,6 +219,10 @@ def encode(png, wav, out, dur, lead=0.15, anchor_pos=None, first=False, last=Fal
     if p.returncode: raise SystemExit("ffmpeg failed")
     os.replace(tmp, out)
 
+def wav_len(wav):
+    import soundfile as sf
+    i = sf.info(wav); return i.frames / i.samplerate
+
 def main():
     data = json.load(open(sys.argv[1])); out = sys.argv[2]
     base = os.path.dirname(os.path.abspath(sys.argv[1]))
@@ -229,10 +233,13 @@ def main():
     if "--stills" in sys.argv:
         for k, (im, _) in enumerate(scenes): im.save(f"{work}/still_{k}.png")
         return
+    sys.path.insert(0, "/home/claude/ca7-watchdog-videos/tools")
+    try: import sam_english; sam = sam_english.prepare([vo for _, vo in scenes], [f"{work}/s{k}.wav" for k in range(len(scenes))])
+    except ImportError: sam = False
     parts = []
     for k, (im, vo) in enumerate(scenes):
         png, wav, mp4 = f"{work}/s{k}.png", f"{work}/s{k}.wav", f"{work}/s{k}.mp4"
-        im.save(png); dur = round(speak(vo, wav) + 0.45, 2)
+        im.save(png); dur = round((wav_len(wav) if sam else speak(vo, wav)) + 0.45, 2)
         encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1)); parts.append(mp4)
     with open(f"{work}/list.txt", "w") as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
