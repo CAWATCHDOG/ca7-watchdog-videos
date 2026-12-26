@@ -1,0 +1,54 @@
+{
+ "date": "Saturday, December 26, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#E8833A",
+   "headline": "Watch for identity theft",
+   "shot": "shots/edc.png",
+   "shot_label": "InEDC, Dec. 24",
+   "facts": ["2 reports logged on Dec. 23", "Shingle Spgs, El Dorado Hills", "2 felony arrests, Dec. 23-24"],
+   "box": "STAY SAFE",
+   "question": "Check your bank and credit accounts often. Report anything you do not recognize.",
+   "vo": "Watch for identity theft in El Dorado County. The sheriff's log for Wednesday lists two reports, one in Shingle Springs and one in El Dorado Hills. County arrest lists also show two felony identity theft arrests, on Wednesday and Thursday. The lists do not say the cases are connected. Check your accounts often.",
+   "source": "InEDC / Sheriff's log, Dec. 23; arrest lists, Dec. 23-24"
+  },
+  {
+   "tag": "LODI",
+   "color": "#7B4FD6",
+   "headline": "Deadly head-on crash, Highway 88",
+   "shot": "shots/h88.png",
+   "shot_label": "Lodi News-Sentinel, Dec. 22",
+   "facts": ["Monday, about 11:16 a.m.", "Near Collier Road", "1 killed, 1 badly hurt"],
+   "box": "STAY SAFE",
+   "question": "Slow down on two-way highways, and keep your eyes on the road.",
+   "vo": "A driver was killed Monday morning in a head on crash on Highway Eighty Eight, east of Lodi. A pickup and a delivery van collided near Collier Road, just after eleven fifteen. The van's driver was taken to the hospital with major injuries. The Highway Patrol is investigating. The report does not give a cause.",
+   "source": "Lodi News-Sentinel / California Highway Patrol"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Arrest in thrift store robbery",
+   "shot": "shots/gw.png",
+   "shot_label": "ABC10, Dec. 24",
+   "facts": ["Wednesday, about 3 p.m.", "Goodwill, Alta Arden Expy", "BB gun found, no one hurt"],
+   "box": "STAY SAFE",
+   "question": "Never try to stop a thief yourself. Get to safety and call 911.",
+   "vo": "A man was arrested Wednesday after an alleged armed robbery at a Goodwill store on Alta Arden Expressway. Deputies say he pulled out a gun when employees tried to stop a theft, around three p.m. He left on a bicycle and was caught shortly afterward. Deputies found a B B gun. No one was injured.",
+   "source": "ABC10, Yahoo News / Sacramento County Sheriff's Office"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "Folsom police chase ends in arrest",
+   "shot": "shots/fol.png",
+   "shot_label": "KCRA 3, Dec. 24",
+   "facts": ["Christmas Eve, after 2 p.m.", "Ended near Bradshaw Road", "Officer hit, medically cleared"],
+   "box": "STAY SAFE",
+   "question": "If you see a police chase, pull over to the right and stay clear.",
+   "vo": "A police chase that began in Folsom on Christmas Eve ended with an arrest near Folsom Boulevard and Bradshaw Road. Folsom police were answering a disturbance call. They say the driver had a knife, and officers used less lethal rounds. An officer was hit by a vehicle during the chase, and has been medically cleared.",
+   "source": "KCRA 3 / Folsom Police Department"
+  }
+ ]
+}
