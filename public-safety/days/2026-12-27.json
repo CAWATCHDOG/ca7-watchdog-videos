@@ -1,0 +1,54 @@
+{
+ "date": "Sunday, December 27, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#E8833A",
+   "headline": "Mail theft and car burglary",
+   "shot": "shots/edc.png",
+   "shot_label": "InEDC, Dec. 25-26",
+   "facts": [
+    "Christmas Eve log and arrests",
+    "Car burglary, El Dorado Hills",
+    "Mail theft arrest, Placerville"
+   ],
+   "box": "STAY SAFE",
+   "question": "Pick up your mail every day, and leave nothing in your car.",
+   "vo": "Watch your mail and your car in El Dorado County. The sheriff's log for Christmas Eve lists a vehicle burglary and a grand theft report, both in El Dorado Hills. In Placerville that same day, police arrested a person on suspicion of mail theft. The lists do not say the cases are connected.",
+   "source": "InEDC / Sheriff's log and arrest list, Dec. 24"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Car hits Folsom home, DUI arrest",
+   "shot": "shots/fol.png",
+   "shot_label": "KCRA 3, Dec. 26",
+   "facts": [
+    "Early Saturday, Dec. 26",
+    "Near Grover and Russi roads",
+    "Residents home, not injured"
+   ],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride before you go out. If you see a dangerous driver, call 911.",
+   "vo": "A car crashed into a Folsom home early Saturday, and the driver was later arrested on suspicion of D U I. The fire department says the car left the road near Grover and Russi roads, and hit the living room. Firefighters freed the driver. The residents were home, but they were not injured.",
+   "source": "KCRA 3, Folsom Times / Folsom Fire Department"
+  },
+  {
+   "tag": "GALT",
+   "color": "#3A8FE8",
+   "headline": "Two charged in CHP officer's death",
+   "shot": "shots/chp.png",
+   "shot_label": "Lodi News-Sentinel, Dec. 25",
+   "facts": [
+    "Officer Karson Wheeler, 23",
+    "Hit Dec. 20 on Highway 4",
+    "Both drivers face DUI charges"
+   ],
+   "box": "STAY SAFE",
+   "question": "Slow down and move over when you see emergency lights.",
+   "vo": "Prosecutors have charged two drivers in the death of Highway Patrol Officer Karson Wheeler of Galt. He was hit December twentieth on Highway Four in Pittsburg, while officers were clearing a disabled car. Both drivers are accused of D U I and vehicular manslaughter. One is also accused of hit and run.",
+   "source": "Lodi News-Sentinel / Contra Costa County DA"
+  }
+ ]
+}
