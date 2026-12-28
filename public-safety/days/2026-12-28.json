@@ -1,0 +1,54 @@
+{
+ "date": "Monday, December 28, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO AREA",
+   "color": "#3A8FE8",
+   "headline": "Flood and high wind watches",
+   "shot": "shots/storm.png",
+   "shot_label": "Rio Linda Online, Dec. 27",
+   "facts": ["Wind watch: Tue. 1 p.m.", "Flood watch: Tue. 4 p.m.", "Gusts up to 60 mph"],
+   "box": "STAY SAFE",
+   "question": "Charge your phone, clear drains if safe, and never drive through flooded roads.",
+   "vo": "Get ready for a strong storm in the Sacramento area. The National Weather Service has issued a high wind watch starting Tuesday at one p.m., and a flood watch starting at four. Gusts could reach sixty miles an hour. Trees and power lines could fall. Never drive through flooded roads.",
+   "source": "Rio Linda Online / National Weather Service"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Deputy hurt in car chase",
+   "shot": "shots/chase.png",
+   "shot_label": "KCRA 3, Dec. 27",
+   "facts": ["Saturday, Rancho Cordova", "Deputy in stable condition", "Driver arrested"],
+   "box": "STAY SAFE",
+   "question": "When you see lights and sirens, pull to the right and stop.",
+   "vo": "A Sacramento County sheriff's deputy was hurt in a crash during a car chase in Rancho Cordova on Saturday evening. No other vehicle was involved in the crash. The deputy was hospitalized in stable condition. The driver being chased was arrested on suspicion of evading deputies, D U I, and hit and run.",
+   "source": "KCRA 3, CBS Sacramento / Sheriff's Office"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#E8833A",
+   "headline": "Four hurt in Citrus Heights fire",
+   "shot": "shots/fire.png",
+   "shot_label": "KCRA 3, Dec. 27",
+   "facts": ["Saturday, about 4:26 a.m.", "Three people rescued", "Cause under investigation"],
+   "box": "STAY SAFE",
+   "question": "Test your smoke alarms today, and plan two ways out of your home.",
+   "vo": "Four people were taken to hospitals after a house fire in Citrus Heights early Saturday. Fire crews arrived to heavy flames, and rescued three people who were still inside. Two people had severe injuries. The cause is still under investigation, and it was not known if the home had working smoke alarms.",
+   "source": "KCRA 3 / Sac Metro Fire"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#2FA866",
+   "headline": "Casino evacuated, threat unfounded",
+   "shot": "shots/casino.png",
+   "shot_label": "CBS Sacramento, Dec. 27",
+   "facts": ["Sunday, about 11 a.m.", "Red Hawk Resort and Casino", "Reopened just after noon"],
+   "box": "STAY SAFE",
+   "question": "If you are told to evacuate, leave calmly and follow officers' directions.",
+   "vo": "Red Hawk Casino in El Dorado County was evacuated Sunday, around eleven a.m., over a reported threat. Several agencies investigated, and the sheriff's office says the threat was unfounded. Guests were let back in just after noon. The reports do not say what the threat was, or mention any arrest.",
+   "source": "CBS Sacramento, KCRA 3 / Sheriff's Office"
+  }
+ ]
+}
