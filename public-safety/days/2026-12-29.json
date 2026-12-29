@@ -1,0 +1,42 @@
+{
+ "date": "Tuesday, December 29, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO AREA",
+   "color": "#3A8FE8",
+   "headline": "High wind warning starts today",
+   "shot": "shots/storm.png",
+   "shot_label": "KCRA 3, Dec. 28",
+   "facts": ["Today 1 p.m. to Wed. 7 p.m.", "Gusts of 50 to 60 mph", "Street flooding likely tonight"],
+   "box": "STAY SAFE",
+   "question": "Charge your phone now. Stay off low roads tonight. Never drive through floodwater.",
+   "vo": "A high wind warning starts at one p.m. today in the Sacramento Valley and lower foothills. Gusts could reach sixty miles an hour, with power outages and falling trees. Heavy rain could flood streets from about nine tonight to four a.m. In unincorporated Sacramento County, residents can get free sandbags, twenty per visit.",
+   "source": "KCRA 3 / National Weather Service"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#E8833A",
+   "headline": "Five DUI arrests in one day",
+   "shot": "shots/dui.png",
+   "shot_label": "InEDC, Dec. 28",
+   "facts": ["All on Sunday, Dec. 27", "Four by the Highway Patrol", "One also lists hit-and-run"],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride before New Year's Eve. See a dangerous driver? Call 911.",
+   "vo": "Plan a sober ride for New Year's Eve. An El Dorado County arrest list shows five people arrested on suspicion of D U I on Sunday alone. Four were Highway Patrol arrests, including one on Highway Fifty. One arrest, in El Dorado Hills, also lists a hit and run with property damage.",
+   "source": "InEDC / El Dorado County arrest list, Dec. 27"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "40 vehicles burn in Antelope",
+   "shot": "shots/fire.png",
+   "shot_label": "KCRA 3, Dec. 28",
+   "facts": ["Monday night", "Online vehicle auction site", "No injuries reported"],
+   "box": "STAY SAFE",
+   "question": "Near a fire scene, slow down and give crews room to work.",
+   "vo": "About forty vehicles were involved in a fire Monday night at an online vehicle auction site in Antelope. Sac Metro Fire says the fire has been contained, and no injuries were reported. Late Monday, crews were still there putting out hot spots. The report does not say what started the fire.",
+   "source": "KCRA 3 / Sac Metro Fire"
+  }
+ ]
+}
