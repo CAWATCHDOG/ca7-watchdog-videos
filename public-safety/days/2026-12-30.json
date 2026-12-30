@@ -1,0 +1,54 @@
+{
+ "date": "Wed., December 30, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#D9534F",
+   "headline": "Help find a missing woman",
+   "shot": "shots/missing.png",
+   "shot_label": "CBS Sacramento, Dec. 29",
+   "facts": ["Last seen Dec. 17", "Grizzly Flats area", "With black-and-white terrier"],
+   "box": "KNOW SOMETHING?",
+   "question": "Seen her? Call sheriff's dispatch at 530-621-6600, or 911.",
+   "vo": "Search teams need your help in El Dorado County. A sixty seven year old woman has been missing since December seventeenth, in the Grizzly Flats area. She was walking a black and white terrier, and wearing blue jeans and a black and white poncho. She is five feet four, with brown hair and brown eyes.",
+   "source": "CBS Sacramento, ABC10 / Sheriff's Office"
+  },
+  {
+   "tag": "SACRAMENTO AREA",
+   "color": "#3A8FE8",
+   "headline": "Wind warning until 7 tonight",
+   "shot": "shots/storm.png",
+   "shot_label": "KCRA 3, Dec. 29",
+   "facts": ["25,000+ lost power Tuesday", "Wind warning to 7 p.m. today", "Flood watch to Friday night"],
+   "box": "STAY SAFE",
+   "question": "Sparking or downed power line? Stay away and call 911. Never drive through floodwater.",
+   "vo": "The storm is not over in the Sacramento area. A high wind warning lasts until seven tonight, and a flood watch runs through Friday night. On Tuesday evening, more than twenty five thousand SMUD customers lost power in Sacramento County. If you see a downed line, stay away, and call nine one one.",
+   "source": "KCRA 3 / SMUD, National Weather Service"
+  },
+  {
+   "tag": "ALL AREAS",
+   "color": "#E8833A",
+   "headline": "Extra DUI patrols start Thursday",
+   "shot": "shots/chp.png",
+   "shot_label": "KCRA 3, Dec. 29",
+   "facts": ["Thursday, 6 p.m.", "Ends Sunday, 11:59 p.m.", "Last period: 379 DUI arrests"],
+   "box": "STAY SAFE",
+   "question": "Plan a sober ride now. See a dangerous driver? Call 911.",
+   "vo": "Going out for New Year's Eve? Plan a sober ride now. The Highway Patrol will be watching closely for impaired drivers, from six p.m. Thursday until just before midnight Sunday. During last year's shorter holiday period, at least twelve people died in crashes statewide, and officers made three hundred seventy nine D U I arrests.",
+   "source": "KCRA 3 / California Highway Patrol"
+  },
+  {
+   "tag": "ELK GROVE",
+   "color": "#7B4FD6",
+   "headline": "$400,000 in shoes stolen from train",
+   "shot": "shots/shoes.png",
+   "shot_label": "KCRA 3, Dec. 29",
+   "facts": ["Saturday, 9:45 p.m.", "About 200 unopened boxes", "Two men arrested"],
+   "box": "STAY SAFE",
+   "question": "See suspicious activity near the tracks? Keep your distance and call police.",
+   "vo": "In Elk Grove, two men are accused of stealing four hundred thousand dollars in shoes from a passing train. Saturday night, police checked suspicious activity near the tracks at Lismore and Falcon Meadow drives. They say the men had about two hundred unopened boxes. Both were arrested on suspicion of conspiracy and possessing stolen property.",
+   "source": "KCRA 3 / Elk Grove Police Department"
+  }
+ ]
+}
