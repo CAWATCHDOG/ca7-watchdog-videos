@@ -32,7 +32,7 @@ def header(d, date, idx=None, n=None):
     d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
 
-CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND = 78, 1560, 115   # simple layout: bigger spoken captions under the source card
+CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1470   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
 STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
 def sticker(angle=-6):
     """Yellow slapped-on sticker; returns RGBA image."""
@@ -69,49 +69,61 @@ def sticker_top(im, d):
     y = int((72 + 400) / 2 - s.height / 2)          # centered in the empty block beside the anchor
     im.paste(s, (x, y), s)
 
+def backdrop(c):
+    """Dark background with a soft glow of the story color behind the headline."""
+    import cv2
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.exp(-(((xx - W / 2) / 700) ** 2 + ((yy - 640) / 520) ** 2))[..., None]
+    v = (yy / H)[..., None]
+    bg = np.array(BG, np.float32) * (1.0 - 0.25 * v) + np.array(c, np.float32) * 0.16 * g
+    return Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
+
+HIGHLIGHT = (255, 212, 59)
+def headline_words(d, lines, hf, y0):
+    """Centered headline lines; numbers and dollar amounts in yellow."""
+    for k, ln in enumerate(lines):
+        x = (W - d.textlength(ln, font=hf)) / 2
+        for w in ln.split(" "):
+            col = HIGHLIGHT if any(ch.isdigit() for ch in w) else INK
+            d.text((x, y0 + k * 94), w, font=hf, fill=col); x += d.textlength(w + " ", font=hf)
+
+# fixed slots, so nothing jumps between stories (Sam asked for a cleaner, centered look, Dec 30, 2026)
+TAG_Y, HEAD_Y, SHOT_Y, SHOT_MAXH = 455, 548, 800, 560
 def card(st, date, idx, n, base):
-    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
-    header(d, date, idx, n)
     c = hexrgb(st["color"])
-    # centered layout (Sam's choice Dec 30, 2026): tag, headline and source card centered,
-    # and the whole block centered in the space between the anchor and the captions
+    im = backdrop(c); d = ImageDraw.Draw(im)
+    header(d, date, idx, n)
     tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
-    hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)
-    shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
-    maxw, maxh = W - 160, 620
-    s = min(maxw / shot.width, maxh / shot.height)
-    shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
-    block = 62 + 40 + 94 * len(lines) + 40 + shot.height
-    top, bottom = 425, CAPTION_Y_MAX - 50
-    y = top + max(0, (bottom - top - block) // 2)
     tx = int((W - tw - 52) / 2)
-    d.rounded_rectangle([tx, y, tx + tw + 52, y + 62], 31, fill=c)
-    d.text((tx + 26, y + 9), st["tag"], font=tf, fill=(255, 255, 255))
-    y += 62 + 40
-    for ln in lines:
-        d.text(((W - d.textlength(ln, font=hf)) / 2, y), ln, font=hf, fill=INK); y += 94
-    y += 40
-    x0 = (W - shot.width) // 2
-    shadow = Image.new("RGBA", (shot.width + 40, shot.height + 40), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([20, 20, shot.width + 20, shot.height + 20], 18, fill=(0, 0, 0, 160))
-    im.paste(shadow.filter(ImageFilter.GaussianBlur(12)), (x0 - 20, y - 10), shadow.filter(ImageFilter.GaussianBlur(12)))
-    mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 16, fill=255)
+    d.rounded_rectangle([tx, TAG_Y, tx + tw + 52, TAG_Y + 62], 31, fill=c)
+    d.text((tx + 26, TAG_Y + 9), st["tag"], font=tf, fill=(255, 255, 255))
+    hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)[:2]
+    headline_words(d, lines, hf, HEAD_Y + (47 if len(lines) == 1 else 0))
+    shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
+    s = min((W - 160) / shot.width, SHOT_MAXH / shot.height)
+    shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
+    x0 = (W - shot.width) // 2; y = SHOT_Y + (SHOT_MAXH - shot.height) // 4
+    shadow = Image.new("RGBA", (shot.width + 60, shot.height + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([30, 34, shot.width + 30, shot.height + 34], 20, fill=(0, 0, 0, 170))
+    sb = shadow.filter(ImageFilter.GaussianBlur(16)); im.paste(sb, (x0 - 30, y - 30), sb)
+    mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 18, fill=255)
     im.paste(shot, (x0, y), mask)
-    d.rounded_rectangle([x0 - 4, y - 4, x0 + shot.width + 4, y + shot.height + 4], 18, outline=c, width=4)
+    d.rounded_rectangle([x0 - 3, y - 3, x0 + shot.width + 3, y + shot.height + 3], 20, outline=c, width=3)
     sticker_top(im, d)
     return im
 
 def outro(data):
-    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
+    im = backdrop(RED); d = ImageDraw.Draw(im)
     header(d, data["date"])
-    d.text((80, 920), "Show up.", font=font("Black", 120), fill=INK)
-    d.text((80, 1040), "Speak up.", font=font("Black", 120), fill=INK)
-    d.text((80, 1180), "Hold them", font=font("Black", 120), fill=RED)
-    d.text((80, 1320), "accountable.", font=font("Black", 120), fill=RED)
-    d.text((80, 1520), "Summaries of public records and local reporting.", font=font("Medium", 36), fill=MUTED)
-    d.text((80, 1570), "Read the full sources before you act.", font=font("Medium", 36), fill=MUTED)
+    def ctr(text, y, fnt, col): d.text(((W - d.textlength(text, font=fnt)) / 2, y), text, font=fnt, fill=col)
+    big = font("Black", 120)
+    ctr("Show up.", 640, big, INK); ctr("Speak up.", 770, big, INK)
+    ctr("Hold them", 910, big, RED); ctr("accountable.", 1040, big, RED)
+    sm = font("Medium", 36)
+    ctr("Summaries of public records and local reporting.", 1250, sm, MUTED)
+    ctr("Read the full sources before you act.", 1300, sm, MUTED)
     sticker_top(im, d)
-    d.text((80, 1780), "AI-generated voice and video of the presenter.", font=font("Medium", 30), fill=MUTED)
+    ctr("AI-generated voice and video of the presenter.", 1780, font("Medium", 30), MUTED)
     return im
 
 _k = None

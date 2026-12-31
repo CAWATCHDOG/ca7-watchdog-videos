@@ -128,8 +128,10 @@ def encode(M, png, wav, out, dur, plan, lead=0.15, captions=True):
     if captions and plan["words"]:
         free = (np.abs(base.astype(int) - np.array(M.BG)).max((1, 2)) < 6)
         CB = getattr(M, "CAPTION_BAND", 95)   # renderer may ask for bigger captions placed lower (defaults = old look)
-        for y in range(getattr(M, "CAPTION_Y_MAX", 1370), 1240, -5):
-            if free[y - 10:y + CB + 10].all(): y0 = y; break
+        if getattr(M, "CAPTION_Y_FIXED", None): y0 = M.CAPTION_Y_FIXED   # renderer with a fixed layout (background is not flat)
+        else:
+            for y in range(getattr(M, "CAPTION_Y_MAX", 1370), 1240, -5):
+                if free[y - 10:y + CB + 10].all(): y0 = y; break
     chunks, cur = [], []
     for w, t in zip(plan["words"], plan["times"]):
         if cur and (len(" ".join(x for x, _ in cur)) + len(w) > 21 or cur[-1][0][-1] in ".?!,"): chunks.append(cur); cur = []
