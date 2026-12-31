@@ -31,12 +31,8 @@ def header(d, date, idx=None, n=None):
     d.text(((W - d.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
     d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
-    if idx is not None:
-        bw = (d.textlength("CA-7 WATCHDOG", font=font("Black", 54)) - (n - 1) * 14) / n
-        for i in range(n):
-            x = 80 + i * (bw + 14)
-            d.rounded_rectangle([x, 232, x + bw, 240], 4, fill=INK if i <= idx else (60, 68, 88))
 
+CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND = 78, 1560, 115   # simple layout: bigger spoken captions under the source card
 STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
 def sticker(angle=-6):
     """Yellow slapped-on sticker; returns RGBA image."""
@@ -83,12 +79,10 @@ def card(st, date, idx, n, base):
     y = 410; hf = font("ExtraBold", 80)
     for ln in wrap(d, st["headline"], hf, W - 160):
         d.text((80, y), ln, font=hf, fill=INK); y += 94
-    # source screenshot
-    y += 30
-    d.text((80, y), "FROM THE SOURCE  ·  " + st["shot_label"].upper(), font=font("Bold", 28), fill=c)
-    y += 50
+    # source screenshot (simple layout, Sam's choice Dec 30, 2026: no label, bullets, question box or source line)
+    y += 46
     shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
-    maxw, maxh = W - 160, 540
+    maxw, maxh = W - 160, 620
     s = min(maxw / shot.width, maxh / shot.height)
     shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
     x0 = (W - shot.width) // 2
@@ -98,22 +92,6 @@ def card(st, date, idx, n, base):
     mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 16, fill=255)
     im.paste(shot, (x0, y), mask)
     d.rounded_rectangle([x0 - 4, y - 4, x0 + shot.width + 4, y + shot.height + 4], 18, outline=c, width=4)
-    # key facts
-    fy = y + shot.height + 44
-    for f in st.get("facts", []):
-        d.ellipse([84, fy + 16, 104, fy + 36], fill=c)
-        d.text((124, fy), f, font=font("SemiBold", 42), fill=INK); fy += 62
-    # watchdog question
-    qy = max(fy + 30, 1480)
-    d.rounded_rectangle([80, qy, W - 80, 1800], 26, fill=(28, 22, 30))
-    d.rectangle([80, qy + 20, 90, 1780], fill=RED)
-    d.text((120, qy + 30), "WATCHDOG QUESTION", font=font("Black", 30), fill=RED)
-    ty = qy + 82
-    for ln in wrap(d, st["question"], font("Bold", 42), W - 240):
-        d.text((120, ty), ln, font=font("Bold", 42), fill=INK); ty += 56
-    sf = font("Medium", 30)
-    for k, ln in enumerate(wrap(d, "Source: " + st["source"], sf, 500)[:2]):
-        d.text((80, 1822 + k * 38), ln, font=sf, fill=MUTED)
     sticker_top(im, d)
     return im
 

@@ -127,8 +127,9 @@ def encode(M, png, wav, out, dur, plan, lead=0.15, captions=True):
     y0 = None
     if captions and plan["words"]:
         free = (np.abs(base.astype(int) - np.array(M.BG)).max((1, 2)) < 6)
-        for y in range(1370, 1240, -5):
-            if free[y - 10:y + 105].all(): y0 = y; break
+        CB = getattr(M, "CAPTION_BAND", 95)   # renderer may ask for bigger captions placed lower (defaults = old look)
+        for y in range(getattr(M, "CAPTION_Y_MAX", 1370), 1240, -5):
+            if free[y - 10:y + CB + 10].all(): y0 = y; break
     chunks, cur = [], []
     for w, t in zip(plan["words"], plan["times"]):
         if cur and (len(" ".join(x for x, _ in cur)) + len(w) > 21 or cur[-1][0][-1] in ".?!,"): chunks.append(cur); cur = []
@@ -137,9 +138,9 @@ def encode(M, png, wav, out, dur, plan, lead=0.15, captions=True):
     flat = [(c, i, t) for c, ch in enumerate(chunks) for i, (_, t) in enumerate(ch)]; cache = {}
     def cap(c, k):
         if (c, k) not in cache:
-            size = 62
+            size = getattr(M, "CAPTION_SIZE", 62)
             while True:
-                f = M.font("Black", size); im = Image.new("RGBA", (W, 95), (0, 0, 0, 0)); d = ImageDraw.Draw(im); s = " ".join(w for w, _ in chunks[c]).upper()
+                f = M.font("Black", size); im = Image.new("RGBA", (W, int(getattr(M, "CAPTION_SIZE", 62) * 1.5) + 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im); s = " ".join(w for w, _ in chunks[c]).upper()
                 if d.textlength(s, font=f) <= W - 120: break
                 size -= 3
             x = (W - d.textlength(s, font=f)) / 2
