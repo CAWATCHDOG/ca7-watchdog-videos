@@ -217,6 +217,62 @@ def encode(png, wav, out, dur, lead=0.15, anchor_pos=None, first=False, last=Fal
     if p.returncode: raise SystemExit("ffmpeg failed")
     os.replace(tmp, out)
 
+HOOK_LINES = ("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!")
+def hook_clip(out, lines=HOOK_LINES, dur=1.4):
+    """Opening flash (no voice): punch-in title with a color strobe and an impact sound."""
+    import cv2, soundfile as sf
+    tmp = out[:-4] + ".tmp.mp4"; wav = out[:-4] + ".wav"
+    # impact sound: low boom + short noise whoosh, 48 kHz stereo
+    sr = 48000; t = np.arange(int(sr * dur)) / sr
+    boom = np.sin(2 * np.pi * (110 * np.exp(-t * 6) + 40) * t) * np.exp(-t * 5)
+    rng = np.random.default_rng(7); noise = rng.standard_normal(t.size) * np.exp(-t * 14) * 0.35
+    snd = (0.9 * boom + noise); snd = 0.7 * snd / np.max(np.abs(snd))
+    sf.write(wav, np.stack([snd, snd], 1).astype(np.float32), sr)
+    # text layers, one per strobe color
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    size = 200
+    while size > 60 and max(probe.textlength(l, font=font("Black", size)) for l in lines) > W - 110: size -= 4
+    f = font("Black", size); lh = int(size * 1.08)
+    th = lh * len(lines)
+    def layer(color):
+        im = Image.new("RGBA", (W, th + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        for k, l in enumerate(lines):
+            x = (W - d.textlength(l, font=f)) / 2
+            d.text((x + 6, k * lh + 8), l, font=f, fill=(0, 0, 0, 200))       # drop shadow
+            d.text((x, k * lh), l, font=f, fill=color + (255,))
+        return np.array(im)
+    layers = [layer((255, 212, 59)), layer((255, 255, 255)), layer((235, 64, 52))]
+    bg = Image.new("RGB", (W, H), BG); bd = ImageDraw.Draw(bg)
+    bd.rectangle([0, 0, W, 64], fill=RED)
+    lf = font("Bold", 30); bd.text(((W - bd.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
+    cf = font("Black", 54); bd.text(((W - bd.textlength("CA-7 WATCHDOG", font=cf)) / 2, H - 260), "CA-7 WATCHDOG", font=cf, fill=INK)
+    base = np.array(bg)
+    p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
+                          "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
+                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
+                          "-t", str(dur), tmp], stdin=subprocess.PIPE)
+    n = int(dur * FPS)
+    for i in range(n):
+        if i < 2:                                   # white flash
+            p.stdin.write(np.full((H, W, 3), 255, np.uint8).tobytes()); continue
+        k = min(1.0, (i - 2) / 7.0); sc = 1.45 - 0.45 * (1 - (1 - k) ** 3)   # punch in, ease-out
+        lay = layers[(i // 4) % 3]
+        h, w = lay.shape[:2]; nw, nh = int(w * sc), int(h * sc)
+        big = cv2.resize(lay, (nw, nh), interpolation=cv2.INTER_LINEAR)
+        jx, jy = ((i * 37) % 17 - 8, (i * 53) % 13 - 6) if i < 12 else (0, 0)   # short shake on impact
+        x0 = (W - nw) // 2 + jx; y0 = (H - nh) // 2 - 40 + jy
+        fr = base.copy()
+        sx0, sy0 = max(0, -x0), max(0, -y0); dx0, dy0 = max(0, x0), max(0, y0)
+        cw, ch = min(nw - sx0, W - dx0), min(nh - sy0, H - dy0)
+        src = big[sy0:sy0 + ch, sx0:sx0 + cw].astype(np.float32); a = src[..., 3:4] / 255.0
+        reg = fr[dy0:dy0 + ch, dx0:dx0 + cw].astype(np.float32)
+        fr[dy0:dy0 + ch, dx0:dx0 + cw] = (src[..., :3] * a + reg * (1 - a)).astype(np.uint8)
+        p.stdin.write(fr.tobytes())
+    p.stdin.close(); p.wait()
+    if p.returncode: raise SystemExit("ffmpeg failed (hook)")
+    os.replace(tmp, out)
+
 def wav_len(wav):
     import soundfile as sf
     i = sf.info(wav); return i.frames / i.samplerate
@@ -248,6 +304,9 @@ def main():
         if live: live_anchor.encode(sys.modules[__name__], png, wav, mp4, dur, live[k], captions=(k < len(scenes) - 1))
         else: encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1))
         parts.append(mp4)
+    if data.get("hook", True):   # opening flash (Sam asked for it on Dec 30, 2026); "hook": false turns it off
+        hook_clip(f"{work}/hook.mp4", tuple(data["hook_lines"]) if data.get("hook_lines") else HOOK_LINES)
+        parts.insert(0, f"{work}/hook.mp4")
     with open(f"{work}/list.txt", "w") as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
     raw = f"{work}/joined.mp4"
