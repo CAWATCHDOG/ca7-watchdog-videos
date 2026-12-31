@@ -80,9 +80,9 @@ def backdrop(c):
 
 HIGHLIGHT = (255, 212, 59)
 def headline_words(d, lines, hf, y0):
-    """Centered headline lines; numbers and dollar amounts in yellow."""
+    """Left-aligned headline lines; numbers and dollar amounts in yellow."""
     for k, ln in enumerate(lines):
-        x = (W - d.textlength(ln, font=hf)) / 2
+        x = 80
         for w in ln.split(" "):
             col = HIGHLIGHT if any(ch.isdigit() for ch in w) else INK
             d.text((x, y0 + k * 94), w, font=hf, fill=col); x += d.textlength(w + " ", font=hf)
@@ -94,7 +94,7 @@ def card(st, date, idx, n, base):
     im = backdrop(c); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
     tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
-    tx = int((W - tw - 52) / 2)
+    tx = 80   # left-aligned (Sam, Dec 30, 2026)
     d.rounded_rectangle([tx, TAG_Y, tx + tw + 52, TAG_Y + 62], 31, fill=c)
     d.text((tx + 26, TAG_Y + 9), st["tag"], font=tf, fill=(255, 255, 255))
     hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)[:2]
@@ -109,7 +109,10 @@ def card(st, date, idx, n, base):
     mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 18, fill=255)
     im.paste(shot, (x0, y), mask)
     d.rounded_rectangle([x0 - 3, y - 3, x0 + shot.width + 3, y + shot.height + 3], 20, outline=c, width=3)
-    sticker_top(im, d)
+    # sticker slapped on the source card's lower-right corner, half hanging below it, so it rarely covers
+    # the source headline (Sam asked for it on the right, on the white card, Dec 30, 2026)
+    stk = sticker(-7); stk = stk.resize((int(stk.width * 0.8), int(stk.height * 0.8)), Image.LANCZOS)
+    im.paste(stk, (min(W - 20 - stk.width, x0 + shot.width - stk.width + 40), y + shot.height - int(stk.height * 0.45)), stk)
     return im
 
 def outro(data):
