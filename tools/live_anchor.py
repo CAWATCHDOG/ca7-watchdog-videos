@@ -157,7 +157,7 @@ def encode(M, png, wav, out, dur, plan, lead=0.15, captions=True):
                           "-filter_complex", f"[1:a]adelay={int(lead * 1000)}:all=1,apad,atrim=duration={dur},aresample=48000[a]", "-map", "0:v", "-map", "[a]",
                           "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-t", str(dur), tmp], stdin=subprocess.PIPE)
     for f in range(int(dur * FPS)):
-        fr = base.copy(); put(fr, frame(lv[f], fs[min(f, len(fs) - 1)]), W - 65 - int(340 * S), 76)
+        fr = base.copy(); put(fr, frame(lv[f], fs[min(f, len(fs) - 1)]), W - 65 - int(340 * S), getattr(M, "ANCHOR_Y", 76))
         if y0:
             now = [z for z in flat if z[2] <= f / FPS - lead + 0.03]
             if now: put(fr, cap(*now[-1][:2]), 0, y0)

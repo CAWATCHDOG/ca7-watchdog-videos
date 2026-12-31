@@ -32,7 +32,9 @@ def header(d, date, idx=None, n=None):
     d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
 
-CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1470   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
+TOP_PAD = 160   # empty band on top: phone apps cover the top of the video (Sam, Dec 30, 2026)
+ANCHOR_Y = 76 + TOP_PAD
+CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1470 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
 STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
 def sticker(angle=-6):
     """Yellow slapped-on sticker; returns RGBA image."""
@@ -68,6 +70,12 @@ def sticker_top(im, d):
     x = int(title_r + (anchor_l - title_r - s.width) / 2) + 6
     y = int((72 + 400) / 2 - s.height / 2)          # centered in the empty block beside the anchor
     im.paste(s, (x, y), s)
+
+def pad_top(im):
+    """Move the whole design down by TOP_PAD, leaving an empty dark band on top (the bottom is empty space)."""
+    out = Image.new("RGB", (W, H), tuple(int(v * 0.85) for v in BG))
+    out.paste(im.crop((0, 0, W, H - TOP_PAD)), (0, TOP_PAD))
+    return out
 
 def backdrop(c):
     """Dark background with a soft glow of the story color behind the headline."""
@@ -126,7 +134,7 @@ def outro(data):
     ctr("Summaries of public records and local reporting.", 1250, sm, MUTED)
     ctr("Read the full sources before you act.", 1300, sm, MUTED)
     sticker_top(im, d)
-    ctr("AI-generated voice and video of the presenter.", 1780, font("Medium", 30), MUTED)
+    ctr("AI-generated voice and video of the presenter.", 1700, font("Medium", 30), MUTED)
     return im
 
 _k = None
@@ -194,7 +202,7 @@ _frame_counter = [0]
 def encode(png, wav, out, dur, lead=0.15, anchor_pos=None, first=False, last=False):
     tmp = out[:-4] + ".tmp.mp4"
     base = np.array(Image.open(png).convert("RGB"))
-    ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), 76)
+    ax, ay = anchor_pos or (W - 65 - int(340 * ASCALE), ANCHOR_Y)
     lv = levels_for(wav, dur, lead)
     cache = {}
     af = f"adelay={int(lead*1000)}:all=1,apad,atrim=duration={dur},aresample=48000"
@@ -245,7 +253,7 @@ def hook_clip(out, lines=HOOK_LINES, dur=1.4):
     bd.rectangle([0, 0, W, 64], fill=RED)
     lf = font("Bold", 30); bd.text(((W - bd.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
     cf = font("Black", 54); bd.text(((W - bd.textlength("CA-7 WATCHDOG", font=cf)) / 2, H - 260), "CA-7 WATCHDOG", font=cf, fill=INK)
-    base = np.array(bg)
+    base = np.array(pad_top(bg))
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
                           "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
@@ -281,8 +289,8 @@ def main():
     base = os.path.dirname(os.path.abspath(sys.argv[1]))
     work = os.path.join(os.path.dirname(os.path.abspath(out)), "build_wd"); os.makedirs(work, exist_ok=True)
     n = len(data["stories"])
-    scenes = [(card(s, data["date"], i, n, base), s["vo"]) for i, s in enumerate(data["stories"])]
-    scenes.append((outro(data), data["outro_vo"]))
+    scenes = [(pad_top(card(s, data["date"], i, n, base)), s["vo"]) for i, s in enumerate(data["stories"])]
+    scenes.append((pad_top(outro(data)), data["outro_vo"]))
     if "--stills" in sys.argv:
         for k, (im, _) in enumerate(scenes): im.save(f"{work}/still_{k}.png")
         return
