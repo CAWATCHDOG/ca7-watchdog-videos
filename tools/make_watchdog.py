@@ -34,7 +34,7 @@ def header(d, date, idx=None, n=None):
 
 TOP_PAD = 160   # empty band on top: phone apps cover the top of the video (Sam, Dec 30, 2026)
 ANCHOR_Y = 76 + TOP_PAD
-CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1470 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
+CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1300 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
 STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
 def sticker(angle=-6):
     """Yellow slapped-on sticker; returns RGBA image."""
@@ -96,31 +96,35 @@ def headline_words(d, lines, hf, y0):
             d.text((x, y0 + k * 94), w, font=hf, fill=col); x += d.textlength(w + " ", font=hf)
 
 # fixed slots, so nothing jumps between stories (Sam asked for a cleaner, centered look, Dec 30, 2026)
-TAG_Y, HEAD_Y, SHOT_Y, SHOT_MAXH = 455, 548, 800, 560
+# even layout (Sam, Dec 30, 2026): tag beside the anchor, headline under it, the source in a fixed white
+# frame, captions right under the frame; the bottom stays clear for the apps' own text and buttons
+TAG_Y, HEAD_Y, BOX_Y, BOX_H = 262, 432, 690, 520
 def card(st, date, idx, n, base):
     c = hexrgb(st["color"])
     im = backdrop(c); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
     tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
-    tx = 80   # left-aligned (Sam, Dec 30, 2026)
+    tx = 80
     d.rounded_rectangle([tx, TAG_Y, tx + tw + 52, TAG_Y + 62], 31, fill=c)
     d.text((tx + 26, TAG_Y + 9), st["tag"], font=tf, fill=(255, 255, 255))
     hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)[:2]
     headline_words(d, lines, hf, HEAD_Y + (47 if len(lines) == 1 else 0))
+    # fixed white frame; the screenshot is fitted inside it
+    bx0, bx1, by0, by1 = 80, W - 80, BOX_Y, BOX_Y + BOX_H
+    shadow = Image.new("RGBA", (bx1 - bx0 + 60, BOX_H + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([30, 34, bx1 - bx0 + 30, BOX_H + 34], 24, fill=(0, 0, 0, 170))
+    sb = shadow.filter(ImageFilter.GaussianBlur(16)); im.paste(sb, (bx0 - 30, by0 - 30), sb)
+    d.rounded_rectangle([bx0, by0, bx1, by1], 24, fill=(255, 255, 255))
     shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
-    s = min((W - 160) / shot.width, SHOT_MAXH / shot.height)
+    s = min((bx1 - bx0 - 32) / shot.width, (BOX_H - 32) / shot.height)
     shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
-    x0 = (W - shot.width) // 2; y = SHOT_Y + (SHOT_MAXH - shot.height) // 4
-    shadow = Image.new("RGBA", (shot.width + 60, shot.height + 60), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([30, 34, shot.width + 30, shot.height + 34], 20, fill=(0, 0, 0, 170))
-    sb = shadow.filter(ImageFilter.GaussianBlur(16)); im.paste(sb, (x0 - 30, y - 30), sb)
-    mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 18, fill=255)
-    im.paste(shot, (x0, y), mask)
-    d.rounded_rectangle([x0 - 3, y - 3, x0 + shot.width + 3, y + shot.height + 3], 20, outline=c, width=3)
-    # sticker slapped on the source card's lower-right corner, half hanging below it, so it rarely covers
-    # the source headline (Sam asked for it on the right, on the white card, Dec 30, 2026)
+    sx, sy = (W - shot.width) // 2, by0 + (BOX_H - shot.height) // 2
+    mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 12, fill=255)
+    im.paste(shot, (sx, sy), mask)
+    d.rounded_rectangle([bx0 - 2, by0 - 2, bx1 + 2, by1 + 2], 26, outline=c, width=4)
+    # sticker on the frame's lower-right corner, half hanging below it
     stk = sticker(-7); stk = stk.resize((int(stk.width * 0.8), int(stk.height * 0.8)), Image.LANCZOS)
-    im.paste(stk, (min(W - 20 - stk.width, x0 + shot.width - stk.width + 40), y + shot.height - int(stk.height * 0.45)), stk)
+    im.paste(stk, (W - 30 - stk.width, by1 - int(stk.height * 0.5)), stk)
     return im
 
 def outro(data):
