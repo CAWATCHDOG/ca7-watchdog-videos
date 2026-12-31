@@ -1,0 +1,70 @@
+{
+ "date": "Thursday, December 31, 2026",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#D9534F",
+   "headline": "Highway 50 open, chains required",
+   "shot": "shots/hwy50.png",
+   "shot_label": "Nacionale, Dec. 31",
+   "facts": [
+    "Pollock Pines to Meyers",
+    "Closed by snow Wednesday",
+    "Blizzard warning to Saturday"
+   ],
+   "box": "STAY SAFE",
+   "question": "Carry chains, and check road conditions with Caltrans before you leave.",
+   "vo": "Driving to Tahoe for New Year's? Highway Fifty is open again between Pollock Pines and Meyers, after snow closed it on Wednesday. As of early this morning, Caltrans required chains, except on four wheel drives with four snow tires. A blizzard warning covers much of the Sierra into Saturday, so check conditions before you leave.",
+   "source": "Nacionale, The Watchers / Caltrans"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "Flood warning on Cosumnes River",
+   "shot": "shots/flood.png",
+   "shot_label": "NWS alert, Dec. 31",
+   "facts": [
+    "Issued 3:20 a.m. today",
+    "Near McConnell, minor flooding",
+    "Valley flood watch to Saturday"
+   ],
+   "box": "STAY SAFE",
+   "question": "Turn around, don't drown. Never drive through a flooded road.",
+   "vo": "Watch for flooded roads near the Cosumnes River. Early this morning, the National Weather Service issued a flood warning near McConnell, set to last until nine a.m. today. It forecast minor flooding, with the river then falling. A wider flood watch for the valley runs into Saturday. Most flood deaths happen in vehicles.",
+   "source": "National Weather Service, CapRadio"
+  },
+  {
+   "tag": "SACRAMENTO",
+   "color": "#E8833A",
+   "headline": "New Year's Eve safety tips",
+   "shot": "shots/nye.png",
+   "shot_label": "FOX40, Dec. 30",
+   "facts": [
+    "More officers downtown",
+    "Match the plate on your ride",
+    "Never leave a drink unattended"
+   ],
+   "box": "STAY SAFE",
+   "question": "Emergency? Call 911. Sacramento police non-emergency: 916-808-5471.",
+   "vo": "Celebrating in Sacramento tonight? Police will have extra officers downtown. The city says to plan a sober ride before you go out. Check that the car and license plate match your rideshare app. Keep your drink with you, and never accept one from a stranger. If you drive, lock up, and hide your belongings.",
+   "source": "FOX40 / City of Sacramento"
+  },
+  {
+   "tag": "ELK GROVE",
+   "color": "#7B4FD6",
+   "headline": "Hours-long search ends in arrest",
+   "shot": "shots/eg.png",
+   "shot_label": "CBS Sacramento, Dec. 30",
+   "facts": [
+    "Wednesday, about 8 p.m.",
+    "Bruceville and Bilby roads",
+    "Deputy bitten by police K9"
+   ],
+   "box": "STAY SAFE",
+   "question": "Asked to shelter? Stay inside, lock your doors, and call 911 if you see something.",
+   "vo": "Elk Grove residents were asked to stay indoors Wednesday night, during a search that ended in an arrest. Deputies say a wanted man ran after they tried to stop his car, around eight p.m. The search centered on Bruceville and Bilby roads. A police dog bit a deputy, who was taken to a hospital and reported stable.",
+   "source": "CBS Sacramento, KCRA 3 / Sheriff's Office"
+  }
+ ]
+}
