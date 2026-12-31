@@ -34,7 +34,7 @@ def header(d, date, idx=None, n=None):
 
 TOP_PAD = 160   # empty band on top: phone apps cover the top of the video (Sam, Dec 30, 2026)
 ANCHOR_Y = 76 + TOP_PAD
-CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 1300 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
+CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 660 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
 STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
 def sticker(angle=-6):
     """Yellow slapped-on sticker; returns RGBA image."""
@@ -98,7 +98,7 @@ def headline_words(d, lines, hf, y0):
 # fixed slots, so nothing jumps between stories (Sam asked for a cleaner, centered look, Dec 30, 2026)
 # even layout (Sam, Dec 30, 2026): tag beside the anchor, headline under it, the source in a fixed white
 # frame, captions right under the frame; the bottom stays clear for the apps' own text and buttons
-TAG_Y, HEAD_Y, BOX_Y, BOX_H = 262, 432, 690, 520
+TAG_Y, HEAD_Y, BOX_Y, BOX_H = 262, 425, 805, 445   # captions sit between headline and frame (out of Facebook's bottom banner)
 def card(st, date, idx, n, base):
     c = hexrgb(st["color"])
     im = backdrop(c); d = ImageDraw.Draw(im)
@@ -124,7 +124,7 @@ def card(st, date, idx, n, base):
     d.rounded_rectangle([bx0 - 2, by0 - 2, bx1 + 2, by1 + 2], 26, outline=c, width=4)
     # sticker on the frame's lower-right corner, half hanging below it
     stk = sticker(-7); stk = stk.resize((int(stk.width * 0.8), int(stk.height * 0.8)), Image.LANCZOS)
-    im.paste(stk, (W - 30 - stk.width, by1 - int(stk.height * 0.5)), stk)
+    im.paste(stk, (W - 30 - stk.width, by1 - int(stk.height * 0.4)), stk)
     return im
 
 def outro(data):
