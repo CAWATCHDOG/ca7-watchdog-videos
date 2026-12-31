@@ -73,18 +73,24 @@ def card(st, date, idx, n, base):
     im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
     c = hexrgb(st["color"])
+    # centered layout (Sam's choice Dec 30, 2026): tag, headline and source card centered,
+    # and the whole block centered in the space between the anchor and the captions
     tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
-    d.rounded_rectangle([80, 296, 80 + tw + 52, 358], 31, fill=c)
-    d.text((106, 305), st["tag"], font=tf, fill=(255, 255, 255))
-    y = 410; hf = font("ExtraBold", 80)
-    for ln in wrap(d, st["headline"], hf, W - 160):
-        d.text((80, y), ln, font=hf, fill=INK); y += 94
-    # source screenshot (simple layout, Sam's choice Dec 30, 2026: no label, bullets, question box or source line)
-    y += 46
+    hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)
     shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
     maxw, maxh = W - 160, 620
     s = min(maxw / shot.width, maxh / shot.height)
     shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
+    block = 62 + 40 + 94 * len(lines) + 40 + shot.height
+    top, bottom = 425, CAPTION_Y_MAX - 50
+    y = top + max(0, (bottom - top - block) // 2)
+    tx = int((W - tw - 52) / 2)
+    d.rounded_rectangle([tx, y, tx + tw + 52, y + 62], 31, fill=c)
+    d.text((tx + 26, y + 9), st["tag"], font=tf, fill=(255, 255, 255))
+    y += 62 + 40
+    for ln in lines:
+        d.text(((W - d.textlength(ln, font=hf)) / 2, y), ln, font=hf, fill=INK); y += 94
+    y += 40
     x0 = (W - shot.width) // 2
     shadow = Image.new("RGBA", (shot.width + 40, shot.height + 40), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rounded_rectangle([20, 20, shot.width + 20, shot.height + 20], 18, fill=(0, 0, 0, 160))
