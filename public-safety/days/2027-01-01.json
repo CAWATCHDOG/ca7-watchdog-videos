@@ -1,0 +1,54 @@
+{
+ "date": "Friday, January 1, 2027",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO",
+   "color": "#D9534F",
+   "headline": "Two men shot in Midtown",
+   "shot": "shots/midtown.png",
+   "shot_label": "KCRA 3, Jan. 1",
+   "facts": ["Today, before 2:15 a.m.", "2200 block of Q Street", "No suspect information yet"],
+   "box": "KNOW SOMETHING?",
+   "question": "If you saw or heard something, contact Sacramento police. In an emergency, call 911.",
+   "vo": "Two men were shot in Midtown Sacramento early this New Year's morning. Police say it was reported before two fifteen a.m., in the twenty two hundred block of Q Street. Both men were taken to the hospital, and their injuries are not life threatening. Police have no suspect information yet. The story is still developing.",
+   "source": "KCRA 3 / Sacramento Police Department"
+  },
+  {
+   "tag": "SACRAMENTO AREA",
+   "color": "#3A8FE8",
+   "headline": "Flood watch until early Saturday",
+   "shot": "shots/nws.png",
+   "shot_label": "NWS forecast, Jan. 1",
+   "facts": ["Flood watch ends 4 a.m. Sat.", "More rain Saturday night", "Sunday gusts up to 39 mph"],
+   "box": "STAY SAFE",
+   "question": "Never drive through a flooded road. Turn around and find another way.",
+   "vo": "Keep watching for flooded roads in the Sacramento area. The National Weather Service has a flood watch in effect until four a.m. Saturday. Saturday should be mostly dry during the day, after some morning fog. Then more rain arrives Saturday night, and on Sunday, wind gusts could reach almost forty miles an hour.",
+   "source": "National Weather Service Sacramento"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#7B4FD6",
+   "headline": "Three identity theft reports",
+   "shot": "shots/edc.png",
+   "shot_label": "InEDC, Dec. 30-31",
+   "facts": ["Reported Tuesday, Wednesday", "Placerville and Somerset", "Also South Lake Tahoe"],
+   "box": "STAY SAFE",
+   "question": "Check your bank and card accounts often. Report charges you don't recognize.",
+   "vo": "Check your accounts in El Dorado County. Sheriff's logs list three identity theft reports in two days. On Tuesday, there was one in Placerville and one in South Lake Tahoe. On Wednesday, there was another in Somerset. The logs give no details of what happened, and do not say the cases are connected.",
+   "source": "InEDC / El Dorado County Sheriff's Office"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#E8833A",
+   "headline": "CHP officer hurt on Highway 50",
+   "shot": "shots/chp.png",
+   "shot_label": "KCRA 3, Dec. 30",
+   "facts": ["Wednesday, Rancho Cordova", "Patrol car hit from behind", "Officer has minor injuries"],
+   "box": "STAY SAFE",
+   "question": "Slow down in the rain. Move over for flashing lights when it's safe.",
+   "vo": "A Highway Patrol officer was hurt Wednesday on Highway Fifty in Rancho Cordova. The officer was responding to another crash, west of Sunrise Boulevard, when a car hit the back of the patrol vehicle. The Highway Patrol says that driver was going at an unsafe speed and lost control. The officer's injuries were minor.",
+   "source": "KCRA 3 / California Highway Patrol"
+  }
+ ]
+}
