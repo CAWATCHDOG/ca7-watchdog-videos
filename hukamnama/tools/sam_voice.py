@@ -36,6 +36,19 @@ def load():
     _c = (m, v, vm, torch.tensor(a)[None], open(TXT, encoding="utf-8").read().strip())
     return _c
 
+# The closing words, exactly as Sam chose them by ear (Jan 2 2027, sample E): the SECOND Waheguru of this take is the right one,
+# so it is also put in the first place. Always spoken alone, with this exact text and speed, or the take comes out different.
+CLOSING = "ਵਾਹੇਗੁਰੂ ਜੀ ਕਾ \u0a16\u0a3cਾਲਸਾ, ਵਾਹੇਗੁਰੂ ਜੀ ਕੀ \u0a5eਤੇਹ।"
+CLOSING_RE = "ਵਾਹੇਗੁਰੂ ਜੀ ਕਾ (?:\u0a16\u0a3c|\u0a59|ਖ)ਾਲਸਾ[,।]? *ਵਾਹੇਗੁਰੂ ਜੀ ਕੀ (?:\u0a2b\u0a3c|\u0a5e|ਫ)ਤੇਹ[।.]?"
+CLOSING_LEN, CLOSING_CUT = 62726, (1.38, 1.88, 0.48)   # samples; seconds: 2nd Waheguru from, to; where the first "ji" starts
+
+def join_closing(w):
+    if abs(len(w) - CLOSING_LEN) > 480: print("WARNING: the closing words came out different from Sam's sample E; the good Waheguru was not copied"); return w
+    a, b, c = (int(x * 24000) for x in CLOSING_CUT); n = 240
+    seg = w[b - n:b]; c = max(range(c - 120, c + 121), key=lambda k: float(np.dot(seg, w[k - n:k]) / (np.linalg.norm(w[k - n:k]) + 1e-6)))
+    f = np.linspace(0, 1, n); mix = seg * (1 - f) + w[c - n:c] * f
+    return np.concatenate([w[a:b - n], mix, w[c:]])
+
 def chunks(text, limit=170):
     """Whole sentences, joined up to the limit; a longer sentence is cut at commas."""
     text = re.sub(r"\s*[—–-]\s*", ", ", text)
@@ -49,17 +62,19 @@ def chunks(text, limit=170):
 def speak(text, path, steps=20, pace=None):
     """pace: the fastest speech allowed, in UTF-8 bytes of text per second. It never goes faster than Sam's own recording."""
     import torch, soundfile as sf
-    m, v, vm, ref, rt = load(); out = []; cs = chunks(text); t0 = time.time()
+    m, v, vm, ref, rt = load(); out = []; t0 = time.time(); parts = re.split(f"({CLOSING_RE})", text)
+    cs = [c for i, p in enumerate(parts) for c in ([CLOSING] if i % 2 else chunks(p) if p.strip(" ।,") else [])]
     for i, c in enumerate(cs):
         full = rt + " " + c; bad = {x for x in full if x not in vm}
         if bad: print("WARNING: the voice cannot read:", bad)
-        L = ref.shape[-1] // 256; spb = max(L / len(rt.encode()), 93.75 / pace if pace else 0); dur = L + max(60, int(spb * len(c.encode())))
+        L = ref.shape[-1] // 256; spb = max(L / len(rt.encode()), 93.75 / pace if pace and c != CLOSING else 0); dur = L + max(60, int(spb * len(c.encode())))
         torch.manual_seed(7)
         with torch.inference_mode():
             mel, _ = m.sample(cond=ref, text=[list(full)], duration=dur, steps=steps, cfg_strength=2.0, sway_sampling_coef=-1.0)
             w = v.decode(mel[:, L:].permute(0, 2, 1))[0].numpy()
         k = np.where(np.abs(w) > 0.02)[0]; w = w[max(0, k[0] - 1200):k[-1] + 2400]
         w = w / np.abs(w).max() * 0.9; f = np.linspace(0, 1, 240); w[:240] *= f; w[-240:] *= f[::-1]
+        if c == CLOSING: w = join_closing(w)
         out += [w] + ([np.zeros(4800)] if i < len(cs) - 1 else [])
     a = np.concatenate(out).astype(np.float32); sf.write(path, a, 24000)
     print(f"Sam's voice: {len(a)/24000:.1f} s of speech in {time.time()-t0:.0f} s", flush=True)

@@ -211,7 +211,7 @@ def tighten(path):
 
 # How the voice must SAY a word (Sam, Jan 2 2027, chosen by ear, for ALL his Punjabi videos). narrate() applies it, so the
 # Hukamnama and Sikh History both get it. Only the narration changes, never the words on the screen; day files keep the normal spelling.
-SAY = {"ਫ਼ਤਹਿ": "\u0a5eਤੇਹ", "ਵਾਹਿਗੁਰੂ": "ਵਾ ਹੇ ਗੁਰੂ", "ਵਾਹੇਗੁਰੂ": "ਵਾ ਹੇ ਗੁਰੂ"}
+SAY = {"ਫ਼ਤਹਿ": "\u0a5eਤੇਹ", "ਵਾਹਿਗੁਰੂ": "ਵਾਹੇਗੁਰੂ"}   # the closing words get Sam's chosen take: sam_voice.CLOSING
 
 def say(text):
     """Whole words only, so ਫ਼ਤਹਿਗੜ੍ਹ stays as it is."""
