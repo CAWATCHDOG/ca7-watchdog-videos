@@ -1,0 +1,54 @@
+{
+ "date": "Saturday, January 2, 2027",
+ "outro_vo": "That's your public safety report. An arrest is not a conviction. Stay alert, and look out for each other.",
+ "stories": [
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#D9534F",
+   "headline": "Driver rescued from flooded road",
+   "shot": "shots/kiefer.png",
+   "shot_label": "KCRA 3, Jan. 1",
+   "facts": ["Kiefer Blvd at Deer Creek", "Rescued Thursday night by boat", "Road to stay closed for now"],
+   "box": "STAY SAFE",
+   "question": "Never drive around barricades or into floodwater. Turn around and find another way.",
+   "vo": "Do not drive around flood barricades. On Kiefer Boulevard in Sacramento County, a driver did that Thursday night and got stuck in rising water at Deer Creek. The driver held on to the bridge until Metro Fire crews came with an inflatable boat. The road will stay closed, because more storms are coming.",
+   "source": "KCRA 3 / Sacramento Metro Fire"
+  },
+  {
+   "tag": "SACRAMENTO COUNTY",
+   "color": "#3A8FE8",
+   "headline": "Flood emergency, new storm Sunday",
+   "shot": "shots/emerg.png",
+   "shot_label": "KCRA 3, Jan. 1",
+   "facts": ["Local emergency declared", "Heaviest rain Sunday morning", "Peak gusts near 40 mph"],
+   "box": "STAY SAFE",
+   "question": "Charge your phone tonight. On Sunday morning, slow down and watch for water on roads.",
+   "vo": "Sacramento County has declared a local emergency because of flooding from this week's storms. The next storm arrives early Sunday. KCRA's forecast says rain starts before sunrise, with gusts up to forty miles an hour between five and eight a.m. Expect water on the roads, and chain controls all day in the Sierra.",
+   "source": "KCRA 3 / Sacramento County"
+  },
+  {
+   "tag": "EL DORADO COUNTY",
+   "color": "#7B4FD6",
+   "headline": "Burglary and theft reports",
+   "shot": "shots/edc.png",
+   "shot_label": "InEDC, Jan. 1",
+   "facts": ["Thursday, December 31", "Burglary report in Camino", "ID theft in El Dorado Hills"],
+   "box": "STAY SAFE",
+   "question": "Lock doors and gates, and check your bank and card accounts often.",
+   "vo": "Lock up and check your accounts in El Dorado County. The sheriff's log for New Year's Eve lists a burglary report at a school in Camino. In El Dorado Hills, it lists an identity theft report, and a petty theft at a store. The log gives few details, and does not say they are connected.",
+   "source": "InEDC / El Dorado County Sheriff's Office"
+  },
+  {
+   "tag": "RANCHO CORDOVA",
+   "color": "#E8833A",
+   "headline": "DUI arrest after truck crash",
+   "shot": "shots/truck.png",
+   "shot_label": "KCRA 3, Dec. 30",
+   "facts": ["Tuesday, about 8:44 p.m.", "Sunrise Blvd, Refinement Road", "Two people seriously hurt"],
+   "box": "STAY SAFE",
+   "question": "Never ride with an impaired driver. If you see one on the road, call 911.",
+   "vo": "In Rancho Cordova, a box truck hit a tree Tuesday night at Sunrise Boulevard and Refinement Road. Three people were inside. Firefighters freed two who were trapped, and both had serious injuries. The sheriff's office says the driver was arrested on suspicion of D U I. An arrest is not a conviction.",
+   "source": "KCRA 3 / Sacramento County Sheriff's Office"
+  }
+ ]
+}
