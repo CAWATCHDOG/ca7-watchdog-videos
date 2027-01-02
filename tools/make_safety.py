@@ -20,6 +20,7 @@ def outro(im, d):
     M.outro_sticker(im)
     return im
 
+# no tip box under the sticker (Sam, Jan 2, 2027); the "box" and "question" fields in the JSON are not shown
 M.SHOW.update(title="PUBLIC SAFETY", bar=(30, 84, 190), area=("SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO COUNTY",),
-              sticker=("KNOW YOUR STREETS",), hook=("KNOW", "YOUR", "STREETS!"), box="STAY SAFE", box_color=SAFE, work="build_ps", outro=outro)
+              sticker=("KNOW YOUR STREETS",), hook=("KNOW", "YOUR", "STREETS!"), box=None, work="build_ps", outro=outro)
 if __name__ == "__main__": M.main()
