@@ -29,10 +29,10 @@ def wrap(d, text, fnt, maxw):
 # so all three videos share one layout (Sam, Jan 1, 2027).
 SHOW = dict(
     title="CA-7 WATCHDOG", bar=RED, area=("SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO NEWS",), area_size=30,
-    sticker=("HOW IS YOUR", "TAX DOLLAR SPENT?"),           # yellow sticker, centered under the source frame
+    sticker=("HOW IS YOUR TAX DOLLAR SPENT?",),               # yellow sticker, centered above the ribbon
     hook=("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!"),       # yellow flash sticker at the start
     box=None, box_color=None,                                # small tip box under the frame: default label, or None for no box
-    bar_y=0, outro_bar_y=0, sticker_h=205,                   # top of the colored ribbon (above 0: right under the sticker), same on the closing card, sticker height
+    bar_y=930, outro_bar_y=552, sticker_h=135,               # top of the colored ribbon (right under the sticker), same on the closing card, sticker height
     work="build_wd", outro=None)
 def header(d, date, idx=None, n=None, by=None):
     by = SHOW["bar_y"] if by is None else by; d.rectangle([0, by, W, by + 64], fill=SHOW["bar"])
@@ -89,7 +89,9 @@ def headline_words(d, lines, hf, y0):
 # fixed slots, so nothing jumps between stories (Sam asked for a cleaner, centered look, Dec 30, 2026)
 # even layout (Sam, Dec 30, 2026): tag beside the anchor, headline under it, the source in a fixed white
 # frame, captions right under the frame; the bottom stays clear for the apps' own text and buttons
-TAG_Y, HEAD_Y, BOX_Y, BOX_H = 262, 425, 805, 445   # captions sit between headline and frame (out of Facebook's bottom banner)
+# Since Jan 2, 2027 (Sam, all three shows): headline, captions, sticker, ribbon, then the source frame. Facebook covers the bottom with
+# text, buttons and ads, and the search bar covers the top, which stays empty. In the finished video the ribbon is at y 1170-1234.
+TAG_Y, HEAD_Y, BOX_Y, BOX_H = 262, 425, 1014, 400
 def card(st, date, idx, n, base):
     c = hexrgb(st["color"])
     im = backdrop(c); d = ImageDraw.Draw(im)
@@ -127,14 +129,14 @@ def card(st, date, idx, n, base):
         stk = sticker(SHOW["sticker"], 640, 108)
         im.paste(stk, ((W - stk.width) // 2, 1257 - stk.height), stk)
     else:
-        stk = sticker(SHOW["sticker"], 760, SHOW["sticker_h"])
+        stk = sticker(SHOW["sticker"], 920, SHOW["sticker_h"])
         bottom = SHOW["bar_y"] - 6 if SHOW["bar_y"] else 1436
         im.paste(stk, ((W - stk.width) // 2, bottom - stk.height), stk)
     return im
 
 AI_LINE = "AI-generated voice and video of the presenter."
-def outro_sticker(im, y=425, h=170):
-    stk = sticker(SHOW["sticker"], 760, h); im.paste(stk, ((W - stk.width) // 2, y), stk)
+def outro_sticker(im, y=428, h=118):
+    stk = sticker(SHOW["sticker"], 920, h); im.paste(stk, ((W - stk.width) // 2, y), stk)
 
 def outro(data):
     im = backdrop(RED); d = ImageDraw.Draw(im)
@@ -142,12 +144,12 @@ def outro(data):
     if SHOW["outro"]: return SHOW["outro"](im, d)
     def ctr(text, y, fnt, col): d.text(((W - d.textlength(text, font=fnt)) / 2, y), text, font=fnt, fill=col)
     big = font("Black", 120)
-    ctr("Show up.", 640, big, INK); ctr("Speak up.", 770, big, INK)
-    ctr("Hold them", 910, big, RED); ctr("accountable.", 1040, big, RED)
+    ctr("Show up.", 620, big, INK); ctr("Speak up.", 742, big, INK)
+    ctr("Hold them", 864, big, RED); ctr("accountable.", 986, big, RED)
     sm = font("Medium", 36)
-    ctr("Summaries of public records and local reporting.", 1250, sm, MUTED)
-    ctr("Read the full sources before you act.", 1300, sm, MUTED)
-    ctr(AI_LINE, 1385, font("Medium", 30), MUTED)
+    ctr("Summaries of public records and local reporting.", 1150, sm, MUTED)
+    ctr("Read the full sources before you act.", 1198, sm, MUTED)
+    ctr(AI_LINE, 1265, font("Medium", 30), MUTED)
     outro_sticker(im)
     return im
 

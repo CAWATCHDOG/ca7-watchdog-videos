@@ -17,13 +17,10 @@ def outro(im, d):
     ctr("Emergency: call 911.", 1122, M.font("Bold", 52), SAFE)
     ctr("Summaries of police reports and local news.", 1208, M.font("Medium", 36), M.MUTED)
     ctr(M.AI_LINE, 1265, M.font("Medium", 30), M.MUTED)
-    M.outro_sticker(im, y=428, h=118)
+    M.outro_sticker(im)
     return im
 
 # no tip box under the sticker (Sam, Jan 2, 2027); the "box" and "question" fields in the JSON are not shown
 M.SHOW.update(title="PUBLIC SAFETY", bar=(30, 84, 190), area=("SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO COUNTY",),
-              sticker=("KNOW YOUR STREETS",), hook=("KNOW", "YOUR", "STREETS!"), box=None, bar_y=930, outro_bar_y=552, sticker_h=135, work="build_ps", outro=outro)
-# Sticker with the blue ribbon right under it, ABOVE the source frame: Facebook covers the bottom with text, buttons and ads, and
-# the search bar covers the top, which stays empty (Sam, Jan 2, 2027). In the finished video the ribbon is at y 1170-1234.
-M.BOX_Y, M.BOX_H = 1014, 365
+              sticker=("KNOW YOUR STREETS",), hook=("KNOW", "YOUR", "STREETS!"), box=None, work="build_ps", outro=outro)
 if __name__ == "__main__": M.main()
