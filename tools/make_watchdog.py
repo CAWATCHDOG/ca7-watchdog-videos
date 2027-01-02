@@ -32,10 +32,10 @@ SHOW = dict(
     sticker=("HOW IS YOUR", "TAX DOLLAR SPENT?"),           # yellow sticker, centered under the source frame
     hook=("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!"),       # yellow flash sticker at the start
     box=None, box_color=None,                                # small tip box under the frame: default label, or None for no box
-    bar_y=0,                                                 # top of the colored ribbon; a value above 0 puts it under the sticker
+    bar_y=0, outro_bar_y=0, sticker_h=205,                   # top of the colored ribbon (above 0: right under the sticker), same on the closing card, sticker height
     work="build_wd", outro=None)
-def header(d, date, idx=None, n=None):
-    by = SHOW["bar_y"]; d.rectangle([0, by, W, by + 64], fill=SHOW["bar"])
+def header(d, date, idx=None, n=None, by=None):
+    by = SHOW["bar_y"] if by is None else by; d.rectangle([0, by, W, by + 64], fill=SHOW["bar"])
     lf = font("Bold", SHOW["area_size"]); two = len(SHOW["area"]) > 1
     for k, ln in enumerate(SHOW["area"]):
         d.text(((W - d.textlength(ln, font=lf)) / 2, by + ((2 + k * 29) if two else 15)), ln, font=lf, fill=(255, 255, 255))
@@ -127,8 +127,8 @@ def card(st, date, idx, n, base):
         stk = sticker(SHOW["sticker"], 640, 108)
         im.paste(stk, ((W - stk.width) // 2, 1257 - stk.height), stk)
     else:
-        stk = sticker(SHOW["sticker"], 760, 205)
-        bottom = SHOW["bar_y"] - 20 if SHOW["bar_y"] else 1436
+        stk = sticker(SHOW["sticker"], 760, SHOW["sticker_h"])
+        bottom = SHOW["bar_y"] - 6 if SHOW["bar_y"] else 1436
         im.paste(stk, ((W - stk.width) // 2, bottom - stk.height), stk)
     return im
 
@@ -138,7 +138,7 @@ def outro_sticker(im, y=425, h=170):
 
 def outro(data):
     im = backdrop(RED); d = ImageDraw.Draw(im)
-    header(d, data["date"])
+    header(d, data["date"], by=SHOW["outro_bar_y"])
     if SHOW["outro"]: return SHOW["outro"](im, d)
     def ctr(text, y, fnt, col): d.text(((W - d.textlength(text, font=fnt)) / 2, y), text, font=fnt, fill=col)
     big = font("Black", 120)
