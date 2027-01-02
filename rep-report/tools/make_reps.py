@@ -22,4 +22,15 @@ M.SHOW.update(title="REP REPORT", bar=(32, 122, 92), area_size=25,
               area=("SOUTH SAC · ELK GROVE · GALT · WILTON · LODI", "PLACERVILLE · SHINGLE SPRINGS · EL DORADO HILLS"),
               sticker=("WHAT DID THEY DO THIS WEEK?",), hook=("WHAT DID", "THEY DO", "THIS WEEK?"),
               box=None, work="build_rr", outro=outro)
+# Sam's "Rep Check / They work for you" badge (Jan 2, 2027): wide one on the cards, tall one for the opening flash
+_yellow = M.sticker
+def badge(lines, maxw, maxh, angle=-2, top=150):
+    from PIL import Image
+    p = f"/home/claude/ca7-watchdog-videos/rep-report/tools/sticker_{'tall' if maxh > 300 else 'wide'}.png"
+    try: im = Image.open(p).convert("RGBA")
+    except OSError: return _yellow(lines, maxw, maxh, angle, top)      # picture missing: old yellow sticker
+    r = im.rotate(4 if maxh > 300 else 1.5, resample=Image.BICUBIC, expand=True)
+    s = min(maxw / r.width, maxh / r.height)
+    return r.resize((int(r.width * s), int(r.height * s)), Image.LANCZOS)
+M.sticker = badge
 if __name__ == "__main__": M.main()
