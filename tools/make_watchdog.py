@@ -13,6 +13,7 @@ ANCHOR = "/home/claude/ca7/anchor/face.png"
 AX, AY, AD = W - 80 - 230, 36, 230  # anchor circle position/diameter
 def font(w, s): return ImageFont.truetype(F + f"Inter-{w}.otf", s)
 BG, INK, MUTED, RED = (12, 16, 26), (245, 247, 250), (160, 170, 190), (220, 60, 60)
+HIGHLIGHT = (255, 212, 59)
 def hexrgb(h): h = h.lstrip("#"); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 
 def wrap(d, text, fnt, maxw):
@@ -24,52 +25,41 @@ def wrap(d, text, fnt, maxw):
     if cur: lines.append(cur)
     return lines
 
-AREA_LABEL = "SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO NEWS"
+# What differs between the shows. make_safety.py and make_reps.py change these values and use everything else as it is,
+# so all three videos share one layout (Sam, Jan 1, 2027).
+SHOW = dict(
+    title="CA-7 WATCHDOG", bar=RED, area=("SACRAMENTO · ELK GROVE · GALT · LODI · EL DORADO NEWS",), area_size=30,
+    sticker=("HOW IS YOUR", "TAX DOLLAR SPENT?"),           # yellow sticker, centered under the source frame
+    hook=("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!"),       # yellow flash sticker at the start
+    box=None, box_color=None,                                # small tip box under the frame: default label, or None for no box
+    work="build_wd", outro=None)
 def header(d, date, idx=None, n=None):
-    d.rectangle([0, 0, W, 64], fill=RED)
-    lf = font("Bold", 30)
-    d.text(((W - d.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
-    d.text((80, 100), "CA-7 WATCHDOG", font=font("Black", 54), fill=INK)
+    d.rectangle([0, 0, W, 64], fill=SHOW["bar"])
+    lf = font("Bold", SHOW["area_size"]); two = len(SHOW["area"]) > 1
+    for k, ln in enumerate(SHOW["area"]):
+        d.text(((W - d.textlength(ln, font=lf)) / 2, (2 + k * 29) if two else 15), ln, font=lf, fill=(255, 255, 255))
+    d.text((80, 100), SHOW["title"], font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
 
-TOP_PAD = 160   # empty band on top: phone apps cover the top of the video (Sam, Dec 30, 2026)
+# Empty band on top: phone apps cover the top of the video (Sam, Dec 30, 2026). 240 since Jan 1, 2027 (ribbon lower): profile
+# grids show only the middle of the cover (y 240 to 1680), so the whole design, ribbon to sticker, sits inside that part.
+TOP_PAD = 240
 ANCHOR_Y = 76 + TOP_PAD
 CAPTION_SIZE, CAPTION_Y_MAX, CAPTION_BAND, CAPTION_Y_FIXED = 78, 1560, 115, 660 + TOP_PAD   # captions sit in a fixed spot under the source card   # simple layout: bigger spoken captions under the source card
-STICKER_LINES = ("HOW IS YOUR", "TAX DOLLAR SPENT?")
-def sticker(angle=-6):
-    """Yellow slapped-on sticker; returns RGBA image."""
-    f = font("Black", 34)
-    s = Image.new("RGBA", (400, 124), (0, 0, 0, 0)); d = ImageDraw.Draw(s)
-    d.rounded_rectangle([6, 8, 398, 122], 22, fill=(0, 0, 0, 90))          # soft shadow
-    d.rounded_rectangle([0, 0, 390, 114], 22, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=4)
-    for i, ln in enumerate(STICKER_LINES):
-        d.text(((390 - d.textlength(ln, font=f)) / 2, 14 + i * 44), ln, font=f, fill=(20, 20, 20, 255))
-    return s.rotate(angle, resample=Image.BICUBIC, expand=True)
-
-def sticker_top(im, d):
-    """Biggest sticker that fits between the CA-7 WATCHDOG title and the anchor frame."""
-    title_r = 80 + d.textlength("CA-7 WATCHDOG", font=font("Black", 54))
-    anchor_l = W - 65 - int(340 * ASCALE)
-    room_w, room_h = anchor_l - title_r - 16, 395 - 76   # stay above the headline
-    best = None
-    for lines in (("HOW", "IS YOUR", "TAX", "DOLLAR", "SPENT?"), ("HOW IS", "YOUR TAX", "DOLLAR", "SPENT?"), ("HOW IS YOUR", "TAX DOLLAR", "SPENT?")):
-        for size in range(70, 20, -1):
-            f = font("Black", size); lh = int(size * 1.12)
-            bw = int(max(d.textlength(l, font=f) for l in lines)) + int(size * 0.9)
-            bh = lh * len(lines) + int(size * 0.55)
-            s = Image.new("RGBA", (bw + 8, bh + 8), (0, 0, 0, 0)); sd = ImageDraw.Draw(s)
-            sd.rounded_rectangle([6, 8, bw + 6, bh + 8], 20, fill=(0, 0, 0, 90))
-            sd.rounded_rectangle([0, 0, bw, bh], 20, fill=(255, 212, 59, 255), outline=(20, 20, 20, 255), width=5)
-            for k, ln in enumerate(lines):
-                sd.text(((bw - sd.textlength(ln, font=f)) / 2, int(size * 0.2) + k * lh), ln, font=f, fill=(20, 20, 20, 255))
-            s = s.rotate(-4, resample=Image.BICUBIC, expand=True)
-            if s.width <= room_w and s.height <= room_h:
-                if best is None or size > best[0]: best = (size, s)
-                break
-    s = best[1]
-    x = int(title_r + (anchor_l - title_r - s.width) / 2) + 6
-    y = int((72 + 400) / 2 - s.height / 2)          # centered in the empty block beside the anchor
-    im.paste(s, (x, y), s)
+def sticker(lines, maxw, maxh, angle=-3, top=150):
+    """Yellow slapped-on sticker, as big as fits in maxw x maxh; returns an RGBA image."""
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    for size in range(top, 18, -1):
+        f = font("Black", size); lh = int(size * 1.14)
+        bw = int(max(probe.textlength(l, font=f) for l in lines) + size * 1.1); bh = int(lh * len(lines) + size * 0.62)
+        s = Image.new("RGBA", (bw + 12, bh + 14), (0, 0, 0, 0)); d = ImageDraw.Draw(s); r = int(size * 0.5)
+        d.rounded_rectangle([8, 12, bw + 8, bh + 12], r, fill=(0, 0, 0, 110))          # soft shadow
+        d.rounded_rectangle([0, 0, bw, bh], r, fill=HIGHLIGHT + (255,), outline=(20, 20, 20, 255), width=max(4, size // 14))
+        for k, ln in enumerate(lines):
+            d.text(((bw - d.textlength(ln, font=f)) / 2, size * 0.24 + k * lh), ln, font=f, fill=(20, 20, 20, 255))
+        s = s.rotate(angle, resample=Image.BICUBIC, expand=True)
+        if s.width <= maxw and s.height <= maxh: return s
+    return s
 
 def pad_top(im):
     """Move the whole design down by TOP_PAD, leaving an empty dark band on top (the bottom is empty space)."""
@@ -86,7 +76,6 @@ def backdrop(c):
     bg = np.array(BG, np.float32) * (1.0 - 0.25 * v) + np.array(c, np.float32) * 0.16 * g
     return Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8))
 
-HIGHLIGHT = (255, 212, 59)
 def headline_words(d, lines, hf, y0):
     """Left-aligned headline lines; numbers and dollar amounts in yellow."""
     for k, ln in enumerate(lines):
@@ -103,33 +92,51 @@ def card(st, date, idx, n, base):
     c = hexrgb(st["color"])
     im = backdrop(c); d = ImageDraw.Draw(im)
     header(d, date, idx, n)
-    tf = font("Bold", 34); tw = d.textlength(st["tag"], font=tf)
+    ts = 34
+    while d.textlength(st["tag"], font=font("Bold", ts)) > 590: ts -= 1      # long tags stay clear of the anchor
+    tf = font("Bold", ts); tw = d.textlength(st["tag"], font=tf)
     tx = 80
     d.rounded_rectangle([tx, TAG_Y, tx + tw + 52, TAG_Y + 62], 31, fill=c)
     d.text((tx + 26, TAG_Y + 9), st["tag"], font=tf, fill=(255, 255, 255))
     hf = font("ExtraBold", 80); lines = wrap(d, st["headline"], hf, W - 160)[:2]
     headline_words(d, lines, hf, HEAD_Y + (47 if len(lines) == 1 else 0))
     # fixed white frame; the screenshot is fitted inside it
-    bx0, bx1, by0, by1 = 80, W - 80, BOX_Y, BOX_Y + BOX_H
-    shadow = Image.new("RGBA", (bx1 - bx0 + 60, BOX_H + 60), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle([30, 34, bx1 - bx0 + 30, BOX_H + 34], 24, fill=(0, 0, 0, 170))
+    BH = 345 if SHOW["box"] else BOX_H      # shows with a tip box use a lower frame
+    bx0, bx1, by0, by1 = 80, W - 80, BOX_Y, BOX_Y + BH
+    shadow = Image.new("RGBA", (bx1 - bx0 + 60, BH + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([30, 34, bx1 - bx0 + 30, BH + 34], 24, fill=(0, 0, 0, 170))
     sb = shadow.filter(ImageFilter.GaussianBlur(16)); im.paste(sb, (bx0 - 30, by0 - 30), sb)
     d.rounded_rectangle([bx0, by0, bx1, by1], 24, fill=(255, 255, 255))
     shot = Image.open(os.path.join(base, st["shot"])).convert("RGB")
-    s = min((bx1 - bx0 - 32) / shot.width, (BOX_H - 32) / shot.height)
+    s = min((bx1 - bx0 - 32) / shot.width, (BH - 32) / shot.height)
     shot = shot.resize((int(shot.width * s), int(shot.height * s)), Image.LANCZOS)
-    sx, sy = (W - shot.width) // 2, by0 + (BOX_H - shot.height) // 2
+    sx, sy = (W - shot.width) // 2, by0 + (BH - shot.height) // 2
     mask = Image.new("L", shot.size, 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, shot.width, shot.height], 12, fill=255)
     im.paste(shot, (sx, sy), mask)
     d.rounded_rectangle([bx0 - 2, by0 - 2, bx1 + 2, by1 + 2], 26, outline=c, width=4)
-    # sticker on the frame's lower-right corner, half hanging below it
-    stk = sticker(-7); stk = stk.resize((int(stk.width * 0.8), int(stk.height * 0.8)), Image.LANCZOS)
-    im.paste(stk, (W - 30 - stk.width, by1 - int(stk.height * 0.4)), stk)
+    # yellow sticker in the middle, overlapping the frame's lower edge (Sam, Jan 1, 2027)
+    if SHOW["box"]:
+        d.rounded_rectangle([80, 1262, W - 80, 1436], 24, fill=(28, 22, 30)); d.rectangle([80, 1280, 90, 1418], fill=SHOW["box_color"])
+        d.text((116, 1280), st.get("box", SHOW["box"]), font=font("Black", 28), fill=SHOW["box_color"])
+        for z in range(42, 24, -1):
+            ls = wrap(d, st["question"], font("Bold", z), W - 240)
+            if len(ls) <= 2: break
+        for k, ln in enumerate(ls[:2]): d.text((116, 1322 + k * (z + 10)), ln, font=font("Bold", z), fill=INK)
+        stk = sticker(SHOW["sticker"], 640, 108)
+        im.paste(stk, ((W - stk.width) // 2, 1257 - stk.height), stk)
+    else:
+        stk = sticker(SHOW["sticker"], 760, 205)
+        im.paste(stk, ((W - stk.width) // 2, 1436 - stk.height), stk)
     return im
+
+AI_LINE = "AI-generated voice and video of the presenter."
+def outro_sticker(im, y=425, h=170):
+    stk = sticker(SHOW["sticker"], 760, h); im.paste(stk, ((W - stk.width) // 2, y), stk)
 
 def outro(data):
     im = backdrop(RED); d = ImageDraw.Draw(im)
     header(d, data["date"])
+    if SHOW["outro"]: return SHOW["outro"](im, d)
     def ctr(text, y, fnt, col): d.text(((W - d.textlength(text, font=fnt)) / 2, y), text, font=fnt, fill=col)
     big = font("Black", 120)
     ctr("Show up.", 640, big, INK); ctr("Speak up.", 770, big, INK)
@@ -137,8 +144,8 @@ def outro(data):
     sm = font("Medium", 36)
     ctr("Summaries of public records and local reporting.", 1250, sm, MUTED)
     ctr("Read the full sources before you act.", 1300, sm, MUTED)
-    sticker_top(im, d)
-    ctr("AI-generated voice and video of the presenter.", 1700, font("Medium", 30), MUTED)
+    ctr(AI_LINE, 1385, font("Medium", 30), MUTED)
+    outro_sticker(im)
     return im
 
 _k = None
@@ -228,57 +235,42 @@ def encode(png, wav, out, dur, lead=0.15, anchor_pos=None, first=False, last=Fal
     if p.returncode: raise SystemExit("ffmpeg failed")
     os.replace(tmp, out)
 
-HOOK_LINES = ("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!")
-def hook_clip(out, lines=HOOK_LINES, dur=1.4):
-    """Opening flash (no voice): punch-in title with a color strobe and an impact sound."""
+COVER_FRAMES = 5
+def hook_clip(out, first_video, lines=None, dur=1.3):
+    """Opening flash (no voice): the first story's card, then a big yellow sticker is slapped on it with an impact sound.
+    The very first frame is the clean story card, because TikTok and Instagram use it as the cover on the profile.
+    Never put a blank or white frame here: it becomes a white block on the profile (Sam, Jan 1, 2027)."""
     import cv2, soundfile as sf
-    tmp = out[:-4] + ".tmp.mp4"; wav = out[:-4] + ".wav"
-    # impact sound: low boom + short noise whoosh, 48 kHz stereo
-    sr = 48000; t = np.arange(int(sr * dur)) / sr
+    tmp = out[:-4] + ".tmp.mp4"; wav = out[:-4] + ".wav"; lead = COVER_FRAMES / FPS
+    sr = 48000; t = np.arange(int(sr * (dur - lead))) / sr
     boom = np.sin(2 * np.pi * (110 * np.exp(-t * 6) + 40) * t) * np.exp(-t * 5)
     rng = np.random.default_rng(7); noise = rng.standard_normal(t.size) * np.exp(-t * 14) * 0.35
     snd = (0.9 * boom + noise); snd = 0.7 * snd / np.max(np.abs(snd))
+    snd = np.concatenate([np.zeros(int(sr * lead)), snd])
     sf.write(wav, np.stack([snd, snd], 1).astype(np.float32), sr)
-    # text layers, one per strobe color
-    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-    size = 200
-    while size > 60 and max(probe.textlength(l, font=font("Black", size)) for l in lines) > W - 110: size -= 4
-    f = font("Black", size); lh = int(size * 1.08)
-    th = lh * len(lines)
-    def layer(color):
-        im = Image.new("RGBA", (W, th + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        for k, l in enumerate(lines):
-            x = (W - d.textlength(l, font=f)) / 2
-            d.text((x + 6, k * lh + 8), l, font=f, fill=(0, 0, 0, 200))       # drop shadow
-            d.text((x, k * lh), l, font=f, fill=color + (255,))
-        return np.array(im)
-    layers = [layer((255, 212, 59)), layer((255, 255, 255)), layer((235, 64, 52))]
-    bg = Image.new("RGB", (W, H), BG); bd = ImageDraw.Draw(bg)
-    bd.rectangle([0, 0, W, 64], fill=RED)
-    lf = font("Bold", 30); bd.text(((W - bd.textlength(AREA_LABEL, font=lf)) / 2, 15), AREA_LABEL, font=lf, fill=(255, 255, 255))
-    cf = font("Black", 54); bd.text(((W - bd.textlength("CA-7 WATCHDOG", font=cf)) / 2, H - 260), "CA-7 WATCHDOG", font=cf, fill=INK)
-    base = np.array(pad_top(bg))
+    cap = cv2.VideoCapture(first_video); ok, fr0 = cap.read(); cap.release()
+    if not ok: raise SystemExit("hook: no first frame")
+    cover = cv2.cvtColor(fr0, cv2.COLOR_BGR2RGB)
+    dark = (cover * 0.35).astype(np.uint8)
+    lay = np.array(sticker(lines or SHOW["hook"], W - 90, 620, angle=-4, top=170)).astype(np.float32)
+    lay[..., :3] *= lay[..., 3:] / 255.0                     # premultiplied, so scaling leaves no dark fringe
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                           "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
                           "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast",
                           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
                           "-t", str(dur), tmp], stdin=subprocess.PIPE)
-    n = int(dur * FPS)
-    for i in range(n):
-        if i < 2:                                   # white flash
-            p.stdin.write(np.full((H, W, 3), 255, np.uint8).tobytes()); continue
-        k = min(1.0, (i - 2) / 7.0); sc = 1.45 - 0.45 * (1 - (1 - k) ** 3)   # punch in, ease-out
-        lay = layers[(i // 4) % 3]
-        h, w = lay.shape[:2]; nw, nh = int(w * sc), int(h * sc)
-        big = cv2.resize(lay, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        jx, jy = ((i * 37) % 17 - 8, (i * 53) % 13 - 6) if i < 12 else (0, 0)   # short shake on impact
-        x0 = (W - nw) // 2 + jx; y0 = (H - nh) // 2 - 40 + jy
-        fr = base.copy()
-        sx0, sy0 = max(0, -x0), max(0, -y0); dx0, dy0 = max(0, x0), max(0, y0)
-        cw, ch = min(nw - sx0, W - dx0), min(nh - sy0, H - dy0)
-        src = big[sy0:sy0 + ch, sx0:sx0 + cw].astype(np.float32); a = src[..., 3:4] / 255.0
-        reg = fr[dy0:dy0 + ch, dx0:dx0 + cw].astype(np.float32)
-        fr[dy0:dy0 + ch, dx0:dx0 + cw] = (src[..., :3] * a + reg * (1 - a)).astype(np.uint8)
+    for i in range(int(dur * FPS)):
+        if i < COVER_FRAMES: p.stdin.write(cover.tobytes()); continue
+        j = i - COVER_FRAMES
+        k = min(1.0, j / 7.0); sc = 1.5 - 0.5 * (1 - (1 - k) ** 3)          # punch in, ease-out
+        if j > 7: sc = 1.0 + 0.0012 * (j - 7)                                # slow drift, so it never looks frozen
+        big = cv2.resize(lay, None, fx=sc, fy=sc, interpolation=cv2.INTER_LINEAR); nh, nw = big.shape[:2]
+        jx, jy = ((i * 37) % 17 - 8, (i * 53) % 13 - 6) if 5 <= j < 13 else (0, 0)   # short shake on impact
+        x0, y0 = (W - nw) // 2 + jx, (H - nh) // 2 + jy
+        fr = dark.copy(); sx, sy, dx, dy = max(0, -x0), max(0, -y0), max(0, x0), max(0, y0)
+        cw, ch = min(nw - sx, W - dx), min(nh - sy, H - dy)
+        src = big[sy:sy + ch, sx:sx + cw]; reg = fr[dy:dy + ch, dx:dx + cw].astype(np.float32)
+        fr[dy:dy + ch, dx:dx + cw] = np.clip(src[..., :3] + reg * (1 - src[..., 3:] / 255.0), 0, 255).astype(np.uint8)
         p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
     if p.returncode: raise SystemExit("ffmpeg failed (hook)")
@@ -291,7 +283,7 @@ def wav_len(wav):
 def main():
     data = json.load(open(sys.argv[1])); out = sys.argv[2]
     base = os.path.dirname(os.path.abspath(sys.argv[1]))
-    work = os.path.join(os.path.dirname(os.path.abspath(out)), "build_wd"); os.makedirs(work, exist_ok=True)
+    work = os.path.join(os.path.dirname(os.path.abspath(out)), SHOW["work"]); os.makedirs(work, exist_ok=True)
     n = len(data["stories"])
     scenes = [(pad_top(card(s, data["date"], i, n, base)), s["vo"]) for i, s in enumerate(data["stories"])]
     scenes.append((pad_top(outro(data)), data["outro_vo"]))
@@ -313,10 +305,10 @@ def main():
     for k, dur in enumerate(durs):
         png, wav, mp4 = f"{work}/s{k}.png", f"{work}/s{k}.wav", f"{work}/s{k}.mp4"
         if live: live_anchor.encode(sys.modules[__name__], png, wav, mp4, dur, live[k], captions=(k < len(scenes) - 1))
-        else: encode(png, wav, mp4, dur, first=(k == 0), last=(k == len(scenes) - 1))
+        else: encode(png, wav, mp4, dur, last=(k == len(scenes) - 1))
         parts.append(mp4)
     if data.get("hook", True):   # opening flash (Sam asked for it on Dec 30, 2026); "hook": false turns it off
-        hook_clip(f"{work}/hook.mp4", tuple(data["hook_lines"]) if data.get("hook_lines") else HOOK_LINES)
+        hook_clip(f"{work}/hook.mp4", parts[0], tuple(data["hook_lines"]) if data.get("hook_lines") else None)
         parts.insert(0, f"{work}/hook.mp4")
     with open(f"{work}/list.txt", "w") as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
