@@ -1,0 +1,86 @@
+{
+ "date": "Week of Jan 2, 2027",
+ "outro_vo": "That's the Rep Report. They work for you, so stay in the loop. See you next week.",
+ "stories": [
+  {
+   "tag": "U.S. HOUSE · DORIS MATSUI",
+   "color": "#2FA866",
+   "headline": "Matsui's Medicare pharmacy bill signed",
+   "shot": "shots/matsui.png",
+   "shot_label": "Rep. Matsui, Dec. 30",
+   "facts": [
+    "Covers flu, RSV, strep tests",
+    "Treatment if state law allows",
+    "Part of year-end health law"
+   ],
+   "box": "WHY IT MATTERS",
+   "question": "Medicare will cover these services at local pharmacies; her office gave no start date.",
+   "vo": "Doris Matsui's bill expanding Medicare coverage at local pharmacies is now law. Her office says Medicare will cover pharmacists' tests for flu, R S V and strep throat, and treatment where state law allows. The release gives no start date. Matsui represents our whole district in Congress.",
+   "source": "Office of Rep. Matsui"
+  },
+  {
+   "tag": "ASSEMBLY · MAGGY KRELL",
+   "color": "#E8833A",
+   "headline": "Hospitals face family notice deadline",
+   "shot": "shots/krell.png",
+   "shot_label": "KCRA, Dec. 27",
+   "facts": [
+    "AB 2598: in effect Jan. 1",
+    "Try to reach kin in 72 hours",
+    "Fines: $200 a day, $50,000 max"
+   ],
+   "box": "WHY IT MATTERS",
+   "question": "Hospitals must make a documented attempt to reach next of kin within 72 hours.",
+   "vo": "Since January first, California hospitals must try to reach the family within seventy two hours after a patient dies. The state can fine them two hundred dollars a day for delays, up to fifty thousand. The author is Assemblymember Maggy Krell, who represents central and parts of south Sacramento.",
+   "source": "KCRA 3"
+  },
+  {
+   "tag": "ASSEMBLY · LORI WILSON",
+   "color": "#3A8FE8",
+   "headline": "New booster seat test begins",
+   "shot": "shots/wilson.png",
+   "shot_label": "KCRA, Dec. 7",
+   "facts": [
+    "AB 435: in effect Jan. 1",
+    "Ages 8-15: five-step test",
+    "First fine: up to $20"
+   ],
+   "box": "WHAT HAPPENED",
+   "question": "Children 8 to 15 must pass a five-step belt fit test to ride without a booster.",
+   "vo": "Parents, children ages eight through fifteen must now pass a five step seat belt test before riding without a booster. The belt has to fit snugly across the chest and low on the thighs. Assemblymember Lori Wilson is the author. She represents part of the Walnut Grove area.",
+   "source": "KCRA 3"
+  },
+  {
+   "tag": "STATE SENATE · ASHBY",
+   "color": "#7B4FD6",
+   "headline": "New regional homelessness law",
+   "shot": "shots/ashby.png",
+   "shot_label": "CapRadio, Sept. 22",
+   "facts": [
+    "SB 802: one regional board",
+    "County plus five cities",
+    "Deadline: January 1, 2028"
+   ],
+   "box": "WHAT'S NEXT",
+   "question": "Sacramento County, Elk Grove and four other cities must form a regional board by 2028.",
+   "vo": "Another new law covers homelessness. S B eight oh two, by Senator Angelique Ashby, requires Sacramento County and five cities, including Elk Grove, which she represents, to form one regional housing and homelessness board. Their deadline is January first, twenty twenty eight.",
+   "source": "CapRadio / KCRA 3"
+  },
+  {
+   "tag": "STATE SENATE · 3 SENATORS",
+   "color": "#D9534F",
+   "headline": "Committee posts set for area senators",
+   "shot": "shots/senate.png",
+   "shot_label": "KEYT, Dec. 24",
+   "facts": [
+    "McNerney: water chair",
+    "Duarte: agriculture vice chair",
+    "Niello: budget vice chair"
+   ],
+   "box": "WHAT'S NEXT",
+   "question": "The Senate leader's office said the assignments take effect immediately.",
+   "vo": "State Senate committee assignments are out. Jerry McNerney, who represents Lodi, chairs Natural Resources and Water. Alexandra Duarte, who represents Placerville and El Dorado Hills, is vice chair of Agriculture. Roger Niello, who represents Galt and Wilton, is vice chair of Budget.",
+   "source": "KEYT (Senate announcement)"
+  }
+ ]
+}
