@@ -32,12 +32,13 @@ SHOW = dict(
     sticker=("HOW IS YOUR", "TAX DOLLAR SPENT?"),           # yellow sticker, centered under the source frame
     hook=("WHAT'S", "HAPPENING IN", "SACRAMENTO!!!"),       # yellow flash sticker at the start
     box=None, box_color=None,                                # small tip box under the frame: default label, or None for no box
+    bar_y=0,                                                 # top of the colored ribbon; a value above 0 puts it under the sticker
     work="build_wd", outro=None)
 def header(d, date, idx=None, n=None):
-    d.rectangle([0, 0, W, 64], fill=SHOW["bar"])
+    by = SHOW["bar_y"]; d.rectangle([0, by, W, by + 64], fill=SHOW["bar"])
     lf = font("Bold", SHOW["area_size"]); two = len(SHOW["area"]) > 1
     for k, ln in enumerate(SHOW["area"]):
-        d.text(((W - d.textlength(ln, font=lf)) / 2, (2 + k * 29) if two else 15), ln, font=lf, fill=(255, 255, 255))
+        d.text(((W - d.textlength(ln, font=lf)) / 2, by + ((2 + k * 29) if two else 15)), ln, font=lf, fill=(255, 255, 255))
     d.text((80, 100), SHOW["title"], font=font("Black", 54), fill=INK)
     d.text((80, 168), date, font=font("Medium", 32), fill=MUTED)
 
@@ -65,6 +66,7 @@ def pad_top(im):
     """Move the whole design down by TOP_PAD, leaving an empty dark band on top (the bottom is empty space)."""
     out = Image.new("RGB", (W, H), tuple(int(v * 0.85) for v in BG))
     out.paste(im.crop((0, 0, W, H - TOP_PAD)), (0, TOP_PAD))
+    if SHOW["bar_y"]: out.paste(im.crop((0, 0, W, 1)).resize((W, TOP_PAD)), (0, 0))   # no ribbon on top: no visible edge
     return out
 
 def backdrop(c):
@@ -126,7 +128,8 @@ def card(st, date, idx, n, base):
         im.paste(stk, ((W - stk.width) // 2, 1257 - stk.height), stk)
     else:
         stk = sticker(SHOW["sticker"], 760, 205)
-        im.paste(stk, ((W - stk.width) // 2, 1436 - stk.height), stk)
+        bottom = SHOW["bar_y"] - 20 if SHOW["bar_y"] else 1436
+        im.paste(stk, ((W - stk.width) // 2, bottom - stk.height), stk)
     return im
 
 AI_LINE = "AI-generated voice and video of the presenter."
