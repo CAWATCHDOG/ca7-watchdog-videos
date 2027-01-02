@@ -4,7 +4,7 @@ Reuses the drawing, voice and mixing code of hukamnama/tools/make_hukam.py.
 Section: label_pa,label_en,head_pa,pa,en,vo,scene(fort|river|gurdwara|mountains|book|village).
 Optional photo per section, and close_photo for the last card: {"file": "photos/x.jpg" (relative to sikh-history/),
 "credit": "Name, CC BY 3.0, Wikimedia Commons", "focus": [0.5, 0.5]}. Without a photo the drawn scene is used."""
-import json, os, sys
+import re, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -89,12 +89,23 @@ def close(bg, j):
     if ph: photo(im, y, ph)
     return im, y
 
+# How the voice must SAY a word (Sam, Jan 2 2027). Only the narration text changes, never the words on the screen.
+# Kept here so that every new video uses it; day files keep the normal spelling.
+SAY = {"ਫ਼ਤਹਿ": "\u0a5eਤੇਹ", "ਵਾਹਿਗੁਰੂ": "ਵਾਹੇਗੁਰੂ"}
+
+def say(text):
+    """Whole words only, so ਫ਼ਤਹਿਗੜ੍ਹ stays as it is."""
+    text = text.replace("\u0a2b\u0a3c", "\u0a5e")
+    for w, s in SAY.items():
+        text = re.sub(r"(?<![\u0a00-\u0a7f])" + w.replace("\u0a2b\u0a3c", "\u0a5e") + r"(?![\u0a00-\u0a7f])", s, text)
+    return text
+
 PACE, META_RATE = None, 1.5   # Sam, Dec 22 2026: his own voice at its normal speed (not slowed like the Hukamnama)
 
 def main():
     j = json.load(open(sys.argv[1])); out = os.path.abspath(sys.argv[2]); stills = "--stills" in sys.argv
     bd = os.path.join(os.path.dirname(out), "build_sh"); os.makedirs(bd, exist_ok=True)
-    vos = [s["vo"] for s in j["sections"]] + [j["outro_vo"]]
+    vos = [say(v) for v in [s["vo"] for s in j["sections"]] + [j["outro_vo"]]]
     durs = None if stills else m.narrate(vos, bd, {"voice_lang": "pa"}, PACE, META_RATE)  # first: the cards name the voice used
     bg = m.background(frame=False); cards = []
     for i, s in enumerate(j["sections"]):
