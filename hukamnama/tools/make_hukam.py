@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Daily Hukamnama meaning video. usage: make_hukam.py day.json out.mp4 [--stills]"""
 import hashlib, shutil, time
-import json, os, subprocess, sys, wave
+import json, os, re, subprocess, sys, wave
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
@@ -209,6 +209,16 @@ def tighten(path):
     for x in parts: x[:n] *= f; x[-n:] *= f[::-1]
     a = np.concatenate(parts); sf.write(path, a, sr); return len(a) / sr
 
+# How the voice must SAY a word (Sam, Jan 2 2027, chosen by ear, for ALL his Punjabi videos). narrate() applies it, so the
+# Hukamnama and Sikh History both get it. Only the narration changes, never the words on the screen; day files keep the normal spelling.
+SAY = {"ਫ਼ਤਹਿ": "\u0a5eਤੇਹ", "ਵਾਹਿਗੁਰੂ": "ਵਾ ਹੇ ਗੁਰੂ", "ਵਾਹੇਗੁਰੂ": "ਵਾ ਹੇ ਗੁਰੂ"}
+
+def say(text):
+    """Whole words only, so ਫ਼ਤਹਿਗੜ੍ਹ stays as it is."""
+    fa = lambda s: s.replace("\u0a2b\u0a3c", "\u0a5e"); text = fa(text)
+    for w, s in SAY.items(): text = re.sub(r"(?<![\u0a00-\u0a7f])" + fa(w) + r"(?![\u0a00-\u0a7f])", s, text)
+    return text
+
 def narrate(vos, bd, j, pace=PACE, meta_rate=META_RATE):
     """Speak every card (pace None = as fast as Sam speaks in his own recording). If Sam's voice fails on any card, the whole video uses the Meta voice, and it says so."""
     global USED
@@ -219,6 +229,7 @@ def narrate(vos, bd, j, pace=PACE, meta_rate=META_RATE):
         USED = "AI voice"
         for i, v in enumerate(vos): tts(v, path(i), kok, lang)
     else:
+        vos = [say(v) for v in vos]
         sys.path.insert(0, HERE); import sam_voice; why = "his voice clip is not in " + sam_voice.DIR
         if sam_voice.available():
             try:

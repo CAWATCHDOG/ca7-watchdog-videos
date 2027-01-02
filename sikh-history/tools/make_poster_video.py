@@ -72,7 +72,7 @@ def main():
     bd = os.path.join(os.path.dirname(out), "build_sh"); os.makedirs(bd, exist_ok=True)
     cards = draw(j, art, bd)
     if "--stills" in sys.argv: return
-    durs = m.narrate([h.say(v) for v in [s["vo"] for s in j["sections"]] + [j["outro_vo"]]], bd, {"voice_lang": "pa"}, h.PACE, h.META_RATE)
+    durs = m.narrate([s["vo"] for s in j["sections"]] + [j["outro_vo"]], bd, {"voice_lang": "pa"}, h.PACE, h.META_RATE)
     if m.assemble(cards, durs, bd, out) > 88: print("WARNING: over 88 s, shorten the narration")
 
 if __name__ == "__main__": main()
